@@ -16,3 +16,8 @@ Todos los cambios relevantes de este paquete se anotan aquí. El formato sigue [
 - Esquema JSON del formato 1, definición de referencia en JSON5 y casos de conformidad de las expresiones en `spec/`, con la estructura en inglés.
 - Lectura de JSON5 con `colinodell/json5` (PHP) y `json5` (TypeScript).
 - Pruebas base, prueba de independencia e integración continua.
+
+### Seguridad
+
+- `ts/.npmrc` con `ignore-scripts=true` y `audit=true`; la integración continua ejecuta `npm audit` y `lockfile-lint`.
+- Vitest 5, que corrige las vulnerabilidades de Vitest 3 y de `tinypool`.

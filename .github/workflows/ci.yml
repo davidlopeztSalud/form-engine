@@ -37,7 +37,10 @@ jobs:
           node-version: '22'
           cache: npm
           cache-dependency-path: ts/package-lock.json
+      # .npmrc: ignore-scripts=true (no ejecuta scripts de instalación) y audit=true.
       - run: npm ci
+      - run: npm audit --audit-level=moderate
+      - run: npx --yes lockfile-lint --path package-lock.json --allowed-hosts npm --validate-https --validate-integrity
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
