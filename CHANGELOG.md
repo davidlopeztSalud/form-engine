@@ -6,6 +6,7 @@ Todos los cambios relevantes de este paquete se anotan aquí. El formato sigue [
 
 ### Añadido
 
+- Evaluador del lenguaje de expresiones en PHP (`ExpressionEvaluator`) y TypeScript (`evaluate`), con límites de anidamiento y comparaciones tomados de la configuración, y 31 casos de conformidad comunes en `spec/`.
 - Esqueleto del motor: paquete de PHP `hugf/form-engine` y de npm `@hugf/form-engine`.
 - Interfaces de las piezas: `QuestionType`, `Rule`, `InputAdapter`, `OutputAdapter`, `Hook` y `ActivityLog`.
 - `PieceRegistry` con piezas por nombre y versión.

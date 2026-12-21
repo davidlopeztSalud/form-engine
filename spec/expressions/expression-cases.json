@@ -1,35 +1,429 @@
 {
   "description": "Casos de conformidad del lenguaje de expresiones. Los evaluadores de PHP y de TypeScript deben dar exactamente el resultado esperado en todos. Se amplían con cada operador o regla nueva.",
   "cases": [
-    { "name": "eq con texto",
-      "expression": { "question": "requestType", "op": "eq", "value": "MODIFICATION" },
-      "answers": { "requestType": "MODIFICATION" }, "expected": true },
-    { "name": "eq con respuesta vacía es falso",
-      "expression": { "question": "requestType", "op": "eq", "value": "MODIFICATION" },
-      "answers": {}, "expected": false },
-    { "name": "neq con respuesta vacía también es falso",
-      "expression": { "question": "requestType", "op": "neq", "value": "CREATION" },
-      "answers": {}, "expected": false },
-    { "name": "empty con respuesta vacía",
-      "expression": { "question": "lockDate", "op": "empty" },
-      "answers": { "lockDate": null }, "expected": true },
-    { "name": "las fechas se comparan como fechas",
-      "expression": { "question": "unlockDate", "op": "gte", "value": { "question": "lockDate" } },
-      "answers": { "lockDate": "2027-01-11", "unlockDate": "2027-01-15" }, "expected": true },
-    { "name": "desbloqueo anterior al bloqueo",
-      "expression": { "question": "unlockDate", "op": "gte", "value": { "question": "lockDate" } },
-      "answers": { "lockDate": "2027-01-11", "unlockDate": "2027-01-08" }, "expected": false },
-    { "name": "in con una lista",
-      "expression": { "question": "place", "op": "in", "value": [1, 3] },
-      "answers": { "place": 3 }, "expected": true },
-    { "name": "contains en selección múltiple",
-      "expression": { "question": "days", "op": "contains", "value": "MONDAY" },
-      "answers": { "days": ["MONDAY", "WEDNESDAY"] }, "expected": true },
-    { "name": "all y not",
-      "expression": { "all": [ { "question": "patients", "op": "gt", "value": 0 }, { "not": { "question": "reason", "op": "empty" } } ] },
-      "answers": { "patients": 14, "reason": "Curso" }, "expected": true },
-    { "name": "any",
-      "expression": { "any": [ { "question": "patients", "op": "gt", "value": 100 }, { "question": "place", "op": "eq", "value": 1 } ] },
-      "answers": { "patients": 14, "place": 1 }, "expected": true }
+    {
+      "name": "eq con texto",
+      "expression": {
+        "question": "requestType",
+        "op": "eq",
+        "value": "MODIFICATION"
+      },
+      "answers": {
+        "requestType": "MODIFICATION"
+      },
+      "expected": true
+    },
+    {
+      "name": "eq con respuesta vacía es falso",
+      "expression": {
+        "question": "requestType",
+        "op": "eq",
+        "value": "MODIFICATION"
+      },
+      "answers": {},
+      "expected": false
+    },
+    {
+      "name": "neq con respuesta vacía también es falso",
+      "expression": {
+        "question": "requestType",
+        "op": "neq",
+        "value": "CREATION"
+      },
+      "answers": {},
+      "expected": false
+    },
+    {
+      "name": "empty con respuesta vacía",
+      "expression": {
+        "question": "lockDate",
+        "op": "empty"
+      },
+      "answers": {
+        "lockDate": null
+      },
+      "expected": true
+    },
+    {
+      "name": "las fechas se comparan como fechas",
+      "expression": {
+        "question": "unlockDate",
+        "op": "gte",
+        "value": {
+          "question": "lockDate"
+        }
+      },
+      "answers": {
+        "lockDate": "2027-01-11",
+        "unlockDate": "2027-01-15"
+      },
+      "expected": true
+    },
+    {
+      "name": "desbloqueo anterior al bloqueo",
+      "expression": {
+        "question": "unlockDate",
+        "op": "gte",
+        "value": {
+          "question": "lockDate"
+        }
+      },
+      "answers": {
+        "lockDate": "2027-01-11",
+        "unlockDate": "2027-01-08"
+      },
+      "expected": false
+    },
+    {
+      "name": "in con una lista",
+      "expression": {
+        "question": "place",
+        "op": "in",
+        "value": [
+          1,
+          3
+        ]
+      },
+      "answers": {
+        "place": 3
+      },
+      "expected": true
+    },
+    {
+      "name": "contains en selección múltiple",
+      "expression": {
+        "question": "days",
+        "op": "contains",
+        "value": "MONDAY"
+      },
+      "answers": {
+        "days": [
+          "MONDAY",
+          "WEDNESDAY"
+        ]
+      },
+      "expected": true
+    },
+    {
+      "name": "all y not",
+      "expression": {
+        "all": [
+          {
+            "question": "patients",
+            "op": "gt",
+            "value": 0
+          },
+          {
+            "not": {
+              "question": "reason",
+              "op": "empty"
+            }
+          }
+        ]
+      },
+      "answers": {
+        "patients": 14,
+        "reason": "Curso"
+      },
+      "expected": true
+    },
+    {
+      "name": "any",
+      "expression": {
+        "any": [
+          {
+            "question": "patients",
+            "op": "gt",
+            "value": 100
+          },
+          {
+            "question": "place",
+            "op": "eq",
+            "value": 1
+          }
+        ]
+      },
+      "answers": {
+        "patients": 14,
+        "place": 1
+      },
+      "expected": true
+    },
+    {
+      "name": "empty con texto vacío",
+      "expression": {
+        "question": "reason",
+        "op": "empty"
+      },
+      "answers": {
+        "reason": ""
+      },
+      "expected": true
+    },
+    {
+      "name": "empty con lista vacía",
+      "expression": {
+        "question": "days",
+        "op": "empty"
+      },
+      "answers": {
+        "days": []
+      },
+      "expected": true
+    },
+    {
+      "name": "empty con pregunta que no está en las respuestas",
+      "expression": {
+        "question": "reason",
+        "op": "empty"
+      },
+      "answers": {},
+      "expected": true
+    },
+    {
+      "name": "empty con respuesta",
+      "expression": {
+        "question": "reason",
+        "op": "empty"
+      },
+      "answers": {
+        "reason": "Curso"
+      },
+      "expected": false
+    },
+    {
+      "name": "neq con respuesta distinta",
+      "expression": {
+        "question": "requestType",
+        "op": "neq",
+        "value": "CREATION"
+      },
+      "answers": {
+        "requestType": "MODIFICATION"
+      },
+      "expected": true
+    },
+    {
+      "name": "eq no convierte tipos: número frente a texto",
+      "expression": {
+        "question": "place",
+        "op": "eq",
+        "value": "1"
+      },
+      "answers": {
+        "place": 1
+      },
+      "expected": false
+    },
+    {
+      "name": "eq con valor booleano",
+      "expression": {
+        "question": "primaryCare",
+        "op": "eq",
+        "value": true
+      },
+      "answers": {
+        "primaryCare": true
+      },
+      "expected": true
+    },
+    {
+      "name": "in con respuesta vacía es falso",
+      "expression": {
+        "question": "place",
+        "op": "in",
+        "value": [
+          1,
+          3
+        ]
+      },
+      "answers": {
+        "place": null
+      },
+      "expected": false
+    },
+    {
+      "name": "contains con respuesta que no es lista es falso",
+      "expression": {
+        "question": "days",
+        "op": "contains",
+        "value": "MONDAY"
+      },
+      "answers": {
+        "days": "MONDAY"
+      },
+      "expected": false
+    },
+    {
+      "name": "gt con números",
+      "expression": {
+        "question": "patients",
+        "op": "gt",
+        "value": 10
+      },
+      "answers": {
+        "patients": 14
+      },
+      "expected": true
+    },
+    {
+      "name": "lte con números iguales",
+      "expression": {
+        "question": "patients",
+        "op": "lte",
+        "value": 14
+      },
+      "answers": {
+        "patients": 14
+      },
+      "expected": true
+    },
+    {
+      "name": "lt con fechas",
+      "expression": {
+        "question": "lockDate",
+        "op": "lt",
+        "value": "2027-02-01"
+      },
+      "answers": {
+        "lockDate": "2027-01-11"
+      },
+      "expected": true
+    },
+    {
+      "name": "gt compara fechas de distinto año",
+      "expression": {
+        "question": "lockDate",
+        "op": "gt",
+        "value": "2026-12-31"
+      },
+      "answers": {
+        "lockDate": "2027-01-01"
+      },
+      "expected": true
+    },
+    {
+      "name": "gt entre número y fecha es falso",
+      "expression": {
+        "question": "patients",
+        "op": "gt",
+        "value": "2027-01-01"
+      },
+      "answers": {
+        "patients": 14
+      },
+      "expected": false
+    },
+    {
+      "name": "gt con texto que no es fecha es falso",
+      "expression": {
+        "question": "reason",
+        "op": "gt",
+        "value": "A"
+      },
+      "answers": {
+        "reason": "B"
+      },
+      "expected": false
+    },
+    {
+      "name": "referencia a otra pregunta vacía es falso",
+      "expression": {
+        "question": "unlockDate",
+        "op": "gte",
+        "value": {
+          "question": "lockDate"
+        }
+      },
+      "answers": {
+        "unlockDate": "2027-01-15"
+      },
+      "expected": false
+    },
+    {
+      "name": "not invierte",
+      "expression": {
+        "not": {
+          "question": "place",
+          "op": "eq",
+          "value": 1
+        }
+      },
+      "answers": {
+        "place": 2
+      },
+      "expected": true
+    },
+    {
+      "name": "all con una falsa",
+      "expression": {
+        "all": [
+          {
+            "question": "place",
+            "op": "eq",
+            "value": 1
+          },
+          {
+            "question": "patients",
+            "op": "gt",
+            "value": 100
+          }
+        ]
+      },
+      "answers": {
+        "place": 1,
+        "patients": 14
+      },
+      "expected": false
+    },
+    {
+      "name": "any sin ninguna verdadera",
+      "expression": {
+        "any": [
+          {
+            "question": "place",
+            "op": "eq",
+            "value": 2
+          },
+          {
+            "question": "patients",
+            "op": "gt",
+            "value": 100
+          }
+        ]
+      },
+      "answers": {
+        "place": 1,
+        "patients": 14
+      },
+      "expected": false
+    },
+    {
+      "name": "eq entre números con y sin decimales",
+      "expression": {
+        "question": "patients",
+        "op": "eq",
+        "value": 14.0
+      },
+      "answers": {
+        "patients": 14
+      },
+      "expected": true
+    },
+    {
+      "name": "in con números con y sin decimales",
+      "expression": {
+        "question": "place",
+        "op": "in",
+        "value": [
+          1.0,
+          3
+        ]
+      },
+      "answers": {
+        "place": 1
+      },
+      "expected": true
+    }
   ]
 }
