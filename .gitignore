@@ -1,0 +1,7 @@
+/php/vendor/
+/php/.phpunit.cache/
+/php/composer.lock
+/ts/node_modules/
+/ts/dist/
+.env
+.DS_Store
