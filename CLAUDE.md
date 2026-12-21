@@ -11,6 +11,7 @@ Este archivo es para el asistente de IA. El diseño completo del motor está en 
 - Una pieza publicada no cambia su comportamiento: si cambia, nueva versión mayor.
 - Lo que comparten PHP y TypeScript vive en `spec/`, y las dos partes lo prueban.
 - Las definiciones de formularios se escriben en **JSON5** (con comentarios). El esquema JSON se aplica al resultado de leerlas. La aplicación guarda el JSON5 original y el resultado ya leído.
+- El repositorio usa identificadores **SHA-256**. Cualquier clon o copia nueva debe crearse con `--object-format=sha256`, y la integración continua necesita `actions/checkout` v6.0.3 o posterior.
 - Git Flow (`main`, `develop`, `feature/*`), `CHANGELOG.md` con Keep a Changelog y SemVer.
 - Autor de los commits: la persona del equipo que dirige la sesión; Claude como coautor (`Co-Authored-By: Claude <noreply@anthropic.com>`). No abrir pull requests si el equipo no lo pide.
 
