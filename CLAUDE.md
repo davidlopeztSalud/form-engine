@@ -1,0 +1,20 @@
+# CLAUDE.md — contexto de trabajo de form-engine
+
+Este archivo es para el asistente de IA. El diseño completo del motor está en el documento técnico del proyecto Tickets (repositorio TRAMITES_HUGF, `docs/diseno/diseno-tecnico.md`, apartados *Motor de formularios* y *Garantías del motor*), con sus decisiones D-173 a D-201 en `docs/decisiones/registro.md`. Si algo de aquí contradice ese diseño, avisar y proponer el cambio.
+
+## Reglas
+
+- El motor es **independiente**: nada de Laravel, de clases de una aplicación ni de acceso a base de datos. La prueba `IndependenceTest` lo vigila.
+- Identificadores del código en **inglés**; documentación, mensajes y comentarios en **español**; claves del JSON de la definición en español (son datos de la base de datos de la aplicación).
+- Ningún límite en el código: todo es un parámetro de `EngineConfig` con valor por defecto.
+- Una pieza publicada no cambia su comportamiento: si cambia, nueva versión mayor.
+- Lo que comparten PHP y TypeScript vive en `spec/`, y las dos partes lo prueban.
+- Git Flow (`main`, `develop`, `feature/*`), `CHANGELOG.md` con Keep a Changelog y SemVer, PHPDoc y TSDoc.
+- Autor de los commits: la persona del equipo que dirige la sesión; Claude como coautor (`Co-Authored-By: Claude <noreply@anthropic.com>`). No abrir pull requests si el equipo no lo pide.
+
+## Comandos
+
+```bash
+cd php && composer install && composer test
+cd ts && npm ci && npm run typecheck && npm test && npm run build
+```

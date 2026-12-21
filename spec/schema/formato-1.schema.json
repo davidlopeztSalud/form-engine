@@ -1,0 +1,151 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/davidlopeztSalud/form-engine/spec/schema/formato-1.schema.json",
+  "title": "Definición de formulario, formato 1",
+  "description": "Forma de la definición de una versión de formulario. Las claves del JSON van en español porque son datos que se guardan en la base de datos de la aplicación. Cada pieza registrada (tipo de pregunta, regla, adaptador, hook) puede ampliar este esquema con el de sus parámetros.",
+  "type": "object",
+  "required": ["formato", "secciones"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "formato": { "const": 1 },
+    "secciones": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/seccion" }
+    },
+    "reglas": { "type": "array", "items": { "$ref": "#/$defs/regla" } },
+    "adjuntos": {
+      "oneOf": [
+        { "const": false },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "max_archivos": { "type": "integer", "minimum": 1 },
+            "max_mb": { "type": "integer", "minimum": 1 },
+            "tipos": { "type": "array", "items": { "type": "string" }, "minItems": 1 }
+          }
+        }
+      ]
+    },
+    "salidas": { "type": "array", "items": { "$ref": "#/$defs/salida" } },
+    "hooks": { "type": "array", "items": { "$ref": "#/$defs/hook" } }
+  },
+  "$defs": {
+    "clave": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
+    "seccion": {
+      "type": "object",
+      "required": ["titulo", "elementos"],
+      "additionalProperties": false,
+      "properties": {
+        "titulo": { "type": "string", "minLength": 1 },
+        "ayuda": { "type": "string" },
+        "visible_si": { "$ref": "#/$defs/expresion" },
+        "elementos": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/elemento" } }
+      }
+    },
+    "elemento": {
+      "oneOf": [
+        { "$ref": "#/$defs/texto_informativo" },
+        { "$ref": "#/$defs/pregunta" }
+      ]
+    },
+    "texto_informativo": {
+      "type": "object",
+      "required": ["tipo", "texto"],
+      "additionalProperties": false,
+      "properties": {
+        "tipo": { "const": "texto_informativo" },
+        "texto": { "type": "string", "minLength": 1 },
+        "visible_si": { "$ref": "#/$defs/expresion" }
+      }
+    },
+    "pregunta": {
+      "type": "object",
+      "required": ["clave", "tipo", "etiqueta"],
+      "properties": {
+        "clave": { "$ref": "#/$defs/clave" },
+        "tipo": {
+          "type": "string",
+          "not": { "const": "texto_informativo" },
+          "description": "Nombre de un tipo de pregunta del registro de piezas: texto_corto, texto_largo, numero, fecha, si_no, seleccion, catalogo, tabla, archivo…"
+        },
+        "etiqueta": { "type": "string", "minLength": 1 },
+        "obligatoria": { "type": "boolean" },
+        "visible_si": { "$ref": "#/$defs/expresion" },
+        "obligatoria_si": { "$ref": "#/$defs/expresion" },
+        "personal": { "type": "boolean" },
+        "buscable": { "type": "boolean" },
+        "entrada": { "$ref": "#/$defs/uso_de_pieza_entrada" }
+      },
+      "dependentSchemas": {
+        "buscable": { "properties": { "personal": { "const": true } }, "required": ["personal"] }
+      }
+    },
+    "expresion": {
+      "oneOf": [
+        { "type": "object", "required": ["todas"], "additionalProperties": false,
+          "properties": { "todas": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/expresion" } } } },
+        { "type": "object", "required": ["alguna"], "additionalProperties": false,
+          "properties": { "alguna": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/expresion" } } } },
+        { "type": "object", "required": ["no"], "additionalProperties": false,
+          "properties": { "no": { "$ref": "#/$defs/expresion" } } },
+        { "$ref": "#/$defs/comparacion" }
+      ]
+    },
+    "comparacion": {
+      "type": "object",
+      "required": ["pregunta", "op"],
+      "additionalProperties": false,
+      "properties": {
+        "pregunta": { "$ref": "#/$defs/clave" },
+        "op": { "enum": ["igual", "distinto", "en", "contiene", "vacio", "mayor", "mayor_igual", "menor", "menor_igual"] },
+        "valor": {
+          "description": "Valor fijo, o referencia a otra respuesta con { \"pregunta\": \"clave\" }."
+        }
+      }
+    },
+    "regla": {
+      "type": "object",
+      "required": ["exige", "mensaje"],
+      "additionalProperties": false,
+      "properties": {
+        "si": { "$ref": "#/$defs/expresion" },
+        "exige": { "$ref": "#/$defs/expresion" },
+        "mensaje": { "type": "string", "minLength": 1 }
+      }
+    },
+    "uso_de_pieza_entrada": {
+      "type": "object",
+      "required": ["adaptador"],
+      "additionalProperties": false,
+      "properties": {
+        "adaptador": { "type": "string" },
+        "parametros": { "type": "object" }
+      }
+    },
+    "salida": {
+      "type": "object",
+      "required": ["evento", "adaptador"],
+      "additionalProperties": false,
+      "properties": {
+        "evento": { "type": "string" },
+        "adaptador": { "type": "string" },
+        "si": { "$ref": "#/$defs/expresion" },
+        "parametros": { "type": "object" }
+      }
+    },
+    "hook": {
+      "type": "object",
+      "required": ["evento", "hook"],
+      "additionalProperties": false,
+      "properties": {
+        "evento": { "type": "string" },
+        "hook": { "type": "string" },
+        "parametros": { "type": "object" },
+        "tiempo_max_ms": { "type": "integer", "minimum": 1 }
+      }
+    }
+  }
+}
