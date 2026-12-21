@@ -5,12 +5,12 @@
 
 ## Contexto
 
-El motor de formularios nace para la aplicación de solicitudes del Hospital Universitario de Getafe, pero debe ser independiente y reutilizable por otras aplicaciones. Tiene dos partes que deben comportarse igual: la de servidor (PHP) y la de pantalla (TypeScript).
+El motor de formularios debe ser independiente y reutilizable por cualquier aplicación. Tiene dos partes que deben comportarse igual: la de servidor (PHP) y la de pantalla (TypeScript).
 
 ## Decisión
 
 - Un único repositorio con dos paquetes: `php/` (Composer, `hugf/form-engine`, espacio de nombres `Hugf\FormEngine`) y `ts/` (npm, `@hugf/form-engine`).
-- Lo que comparten las dos partes vive en `spec/`: el esquema JSON de la definición, las definiciones de referencia y los casos de conformidad del lenguaje de expresiones. Las pruebas de las dos partes leen esos mismos ficheros.
+- Lo que comparten las dos partes vive en `spec/`: el esquema JSON de la definición, las definiciones de ejemplo genéricas y los casos de conformidad del lenguaje de expresiones y de la visibilidad. Las pruebas de las dos partes leen esos mismos ficheros.
 - El motor no depende de ningún framework ni de ninguna aplicación, ni accede a la base de datos: una prueba de arquitectura lo comprueba.
 - Las piezas (tipos de pregunta, reglas, adaptadores y hooks) son interfaces; las aplicaciones aportan sus implementaciones y las dan de alta en el registro de piezas.
 - Ningún límite está en el código: todos son parámetros de `EngineConfig` con valor por defecto.
