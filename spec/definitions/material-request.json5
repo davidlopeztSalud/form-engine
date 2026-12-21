@@ -1,0 +1,58 @@
+// Solicitud de material: definición de ejemplo genérica.
+// Cubre secciones, desplegables de catálogo que dependen de otros, una sección
+// condicional, texto informativo, requiredIf y una regla entre dos fechas.
+// Las claves van en inglés; los textos que ve el usuario, en español.
+// Esta definición y sus resultados esperados no pueden cambiar entre versiones del motor.
+{
+  format: 1,
+  sections: [
+    {
+      title: 'Destino',
+      elements: [
+        { key: 'center', type: 'catalog', catalog: 'CENTERS', label: 'Centro', required: true },
+        // Solo los departamentos del centro elegido.
+        { key: 'department', type: 'catalog', catalog: 'DEPARTMENTS', label: 'Departamento', required: true, dependsOn: ['center'] },
+        // Solo los artículos del departamento elegido.
+        { key: 'item', type: 'catalog', catalog: 'ITEMS', label: 'Artículo', required: true, dependsOn: ['department'] },
+      ],
+    },
+    {
+      title: 'Pedido',
+      elements: [
+        { key: 'requestType', type: 'choice', label: 'Tipo de solicitud', required: true,
+          options: [{ value: 'PURCHASE', label: 'Compra' }, { value: 'LOAN', label: 'Préstamo' }] },
+        { key: 'quantity', type: 'number', label: 'Cantidad', required: true, min: 1 },
+        { key: 'urgent', type: 'yes_no', label: 'Urgente' },
+        { key: 'urgencyReason', type: 'long_text', label: 'Motivo de la urgencia', maxLength: 500,
+          requiredIf: { question: 'urgent', op: 'eq', value: true } },
+      ],
+    },
+    {
+      title: 'Préstamo',
+      // Toda la sección solo se ve en un préstamo.
+      visibleIf: { question: 'requestType', op: 'eq', value: 'LOAN' },
+      elements: [
+        { type: 'info_text', text: 'Indique cuándo necesita el material y cuándo lo devolverá.' },
+        { key: 'startDate', type: 'date', label: 'Fecha de inicio', required: true },
+        { key: 'endDate', type: 'date', label: 'Fecha de devolución', required: true },
+      ],
+    },
+    {
+      title: 'Observaciones',
+      elements: [
+        { key: 'reason', type: 'long_text', label: 'Justificación', required: true, maxLength: 2000 },
+      ],
+    },
+  ],
+  rules: [
+    {
+      // Solo se comprueba si hay las dos fechas.
+      when: { all: [
+        { not: { question: 'startDate', op: 'empty' } },
+        { not: { question: 'endDate', op: 'empty' } },
+      ] },
+      requires: { question: 'endDate', op: 'gte', value: { question: 'startDate' } },
+      message: 'La fecha de devolución no puede ser anterior a la de inicio.',
+    },
+  ],
+}

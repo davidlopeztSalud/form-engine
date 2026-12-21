@@ -6,10 +6,10 @@
       "expression": {
         "question": "requestType",
         "op": "eq",
-        "value": "MODIFICATION"
+        "value": "LOAN"
       },
       "answers": {
-        "requestType": "MODIFICATION"
+        "requestType": "LOAN"
       },
       "expected": true
     },
@@ -18,7 +18,7 @@
       "expression": {
         "question": "requestType",
         "op": "eq",
-        "value": "MODIFICATION"
+        "value": "LOAN"
       },
       "answers": {},
       "expected": false
@@ -28,7 +28,7 @@
       "expression": {
         "question": "requestType",
         "op": "neq",
-        "value": "CREATION"
+        "value": "PURCHASE"
       },
       "answers": {},
       "expected": false
@@ -36,48 +36,48 @@
     {
       "name": "empty con respuesta vacía",
       "expression": {
-        "question": "lockDate",
+        "question": "startDate",
         "op": "empty"
       },
       "answers": {
-        "lockDate": null
+        "startDate": null
       },
       "expected": true
     },
     {
       "name": "las fechas se comparan como fechas",
       "expression": {
-        "question": "unlockDate",
+        "question": "endDate",
         "op": "gte",
         "value": {
-          "question": "lockDate"
+          "question": "startDate"
         }
       },
       "answers": {
-        "lockDate": "2027-01-11",
-        "unlockDate": "2027-01-15"
+        "startDate": "2027-01-11",
+        "endDate": "2027-01-15"
       },
       "expected": true
     },
     {
-      "name": "desbloqueo anterior al bloqueo",
+      "name": "fecha de fin anterior a la de inicio",
       "expression": {
-        "question": "unlockDate",
+        "question": "endDate",
         "op": "gte",
         "value": {
-          "question": "lockDate"
+          "question": "startDate"
         }
       },
       "answers": {
-        "lockDate": "2027-01-11",
-        "unlockDate": "2027-01-08"
+        "startDate": "2027-01-11",
+        "endDate": "2027-01-08"
       },
       "expected": false
     },
     {
       "name": "in con una lista",
       "expression": {
-        "question": "place",
+        "question": "center",
         "op": "in",
         "value": [
           1,
@@ -85,7 +85,7 @@
         ]
       },
       "answers": {
-        "place": 3
+        "center": 3
       },
       "expected": true
     },
@@ -109,7 +109,7 @@
       "expression": {
         "all": [
           {
-            "question": "patients",
+            "question": "quantity",
             "op": "gt",
             "value": 0
           },
@@ -122,8 +122,8 @@
         ]
       },
       "answers": {
-        "patients": 14,
-        "reason": "Curso"
+        "quantity": 14,
+        "reason": "Reposición"
       },
       "expected": true
     },
@@ -132,20 +132,20 @@
       "expression": {
         "any": [
           {
-            "question": "patients",
+            "question": "quantity",
             "op": "gt",
             "value": 100
           },
           {
-            "question": "place",
+            "question": "center",
             "op": "eq",
             "value": 1
           }
         ]
       },
       "answers": {
-        "patients": 14,
-        "place": 1
+        "quantity": 14,
+        "center": 1
       },
       "expected": true
     },
@@ -187,7 +187,7 @@
         "op": "empty"
       },
       "answers": {
-        "reason": "Curso"
+        "reason": "Reposición"
       },
       "expected": false
     },
@@ -196,41 +196,41 @@
       "expression": {
         "question": "requestType",
         "op": "neq",
-        "value": "CREATION"
+        "value": "PURCHASE"
       },
       "answers": {
-        "requestType": "MODIFICATION"
+        "requestType": "LOAN"
       },
       "expected": true
     },
     {
       "name": "eq no convierte tipos: número frente a texto",
       "expression": {
-        "question": "place",
+        "question": "center",
         "op": "eq",
         "value": "1"
       },
       "answers": {
-        "place": 1
+        "center": 1
       },
       "expected": false
     },
     {
       "name": "eq con valor booleano",
       "expression": {
-        "question": "primaryCare",
+        "question": "urgent",
         "op": "eq",
         "value": true
       },
       "answers": {
-        "primaryCare": true
+        "urgent": true
       },
       "expected": true
     },
     {
       "name": "in con respuesta vacía es falso",
       "expression": {
-        "question": "place",
+        "question": "center",
         "op": "in",
         "value": [
           1,
@@ -238,7 +238,7 @@
         ]
       },
       "answers": {
-        "place": null
+        "center": null
       },
       "expected": false
     },
@@ -257,60 +257,60 @@
     {
       "name": "gt con números",
       "expression": {
-        "question": "patients",
+        "question": "quantity",
         "op": "gt",
         "value": 10
       },
       "answers": {
-        "patients": 14
+        "quantity": 14
       },
       "expected": true
     },
     {
       "name": "lte con números iguales",
       "expression": {
-        "question": "patients",
+        "question": "quantity",
         "op": "lte",
         "value": 14
       },
       "answers": {
-        "patients": 14
+        "quantity": 14
       },
       "expected": true
     },
     {
       "name": "lt con fechas",
       "expression": {
-        "question": "lockDate",
+        "question": "startDate",
         "op": "lt",
         "value": "2027-02-01"
       },
       "answers": {
-        "lockDate": "2027-01-11"
+        "startDate": "2027-01-11"
       },
       "expected": true
     },
     {
       "name": "gt compara fechas de distinto año",
       "expression": {
-        "question": "lockDate",
+        "question": "startDate",
         "op": "gt",
         "value": "2026-12-31"
       },
       "answers": {
-        "lockDate": "2027-01-01"
+        "startDate": "2027-01-01"
       },
       "expected": true
     },
     {
       "name": "gt entre número y fecha es falso",
       "expression": {
-        "question": "patients",
+        "question": "quantity",
         "op": "gt",
         "value": "2027-01-01"
       },
       "answers": {
-        "patients": 14
+        "quantity": 14
       },
       "expected": false
     },
@@ -329,14 +329,14 @@
     {
       "name": "referencia a otra pregunta vacía es falso",
       "expression": {
-        "question": "unlockDate",
+        "question": "endDate",
         "op": "gte",
         "value": {
-          "question": "lockDate"
+          "question": "startDate"
         }
       },
       "answers": {
-        "unlockDate": "2027-01-15"
+        "endDate": "2027-01-15"
       },
       "expected": false
     },
@@ -344,13 +344,13 @@
       "name": "not invierte",
       "expression": {
         "not": {
-          "question": "place",
+          "question": "center",
           "op": "eq",
           "value": 1
         }
       },
       "answers": {
-        "place": 2
+        "center": 2
       },
       "expected": true
     },
@@ -359,20 +359,20 @@
       "expression": {
         "all": [
           {
-            "question": "place",
+            "question": "center",
             "op": "eq",
             "value": 1
           },
           {
-            "question": "patients",
+            "question": "quantity",
             "op": "gt",
             "value": 100
           }
         ]
       },
       "answers": {
-        "place": 1,
-        "patients": 14
+        "center": 1,
+        "quantity": 14
       },
       "expected": false
     },
@@ -381,39 +381,39 @@
       "expression": {
         "any": [
           {
-            "question": "place",
+            "question": "center",
             "op": "eq",
             "value": 2
           },
           {
-            "question": "patients",
+            "question": "quantity",
             "op": "gt",
             "value": 100
           }
         ]
       },
       "answers": {
-        "place": 1,
-        "patients": 14
+        "center": 1,
+        "quantity": 14
       },
       "expected": false
     },
     {
       "name": "eq entre números con y sin decimales",
       "expression": {
-        "question": "patients",
+        "question": "quantity",
         "op": "eq",
         "value": 14.0
       },
       "answers": {
-        "patients": 14
+        "quantity": 14
       },
       "expected": true
     },
     {
       "name": "in con números con y sin decimales",
       "expression": {
-        "question": "place",
+        "question": "center",
         "op": "in",
         "value": [
           1.0,
@@ -421,7 +421,7 @@
         ]
       },
       "answers": {
-        "place": 1
+        "center": 1
       },
       "expected": true
     }

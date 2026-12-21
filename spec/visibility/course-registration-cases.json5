@@ -1,0 +1,39 @@
+// Casos de conformidad de la visibilidad y la obligatoriedad sobre la definición de
+// ejemplo «Inscripción a un curso» (spec/definitions/course-registration.json5).
+// Prueban in, contains, all, any y neq en visibleIf y requiredIf.
+{
+  description: 'Qué preguntas se ven y cuáles son obligatorias en la inscripción a un curso.',
+  definitionFile: 'course-registration.json5',
+  cases: [
+    {
+      name: 'en línea: no se piden los días ni el aula',
+      answers: { modality: 'ONLINE', attendees: 10 },
+      visible: ['course', 'modality', 'attendees', 'needsRoom', 'comments'],
+      required: ['course', 'modality', 'attendees'],
+    },
+    {
+      name: 'mixta con aula: se ven los días y el aula, y los comentarios son obligatorios',
+      answers: { modality: 'MIXED', attendees: 10, needsRoom: true },
+      visible: ['course', 'modality', 'days', 'attendees', 'needsRoom', 'roomSize', 'comments'],
+      required: ['course', 'modality', 'attendees', 'roomSize', 'comments'],
+    },
+    {
+      name: 'en línea con aula: el aula no se ve y, oculta, no es obligatoria',
+      answers: { modality: 'ONLINE', attendees: 25, needsRoom: true },
+      visible: ['course', 'modality', 'attendees', 'needsRoom', 'comments'],
+      required: ['course', 'modality', 'attendees', 'comments'],
+    },
+    {
+      name: 'sin modalidad: in y neq con respuesta vacía son falsos',
+      answers: { needsRoom: true },
+      visible: ['course', 'modality', 'attendees', 'needsRoom', 'comments'],
+      required: ['course', 'modality', 'attendees'],
+    },
+    {
+      name: 'presencial sin aula: se ven los días, no el aula',
+      answers: { modality: 'ONSITE', attendees: 21, needsRoom: false },
+      visible: ['course', 'modality', 'days', 'attendees', 'needsRoom', 'comments'],
+      required: ['course', 'modality', 'attendees', 'comments'],
+    },
+  ],
+}

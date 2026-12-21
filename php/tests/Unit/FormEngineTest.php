@@ -28,13 +28,13 @@ final class FormEngineTest extends TestCase
         };
         $context = new class implements EngineContext {
             public function userId(): int|string|null { return 1; }
-            public function ticketId(): int|string|null { return null; }
+            public function submissionId(): int|string|null { return null; }
             public function answers(): array { return []; }
         };
         $engine = new FormEngine(EngineConfig::defaults(), new PieceRegistry(), $log);
 
         $definition = $engine->load(
-            (string) file_get_contents(__DIR__ . '/../../../spec/definitions/schedule-change-request.json5'),
+            (string) file_get_contents(__DIR__ . '/../../../spec/definitions/material-request.json5'),
             $context,
         );
 

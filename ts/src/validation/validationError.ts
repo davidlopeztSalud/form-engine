@@ -20,7 +20,7 @@ export const ErrorCode = {
 export interface ValidationError {
   /** Código fijo en mayúsculas (ver {@link ErrorCode}). */
   code: string;
-  /** Pregunta a la que se refiere, p. ej. `prestaciones[2].patients`; vacío si es general. */
+  /** Pregunta a la que se refiere, p. ej. `items[2].quantity`; vacío si es general. */
   path: string;
   /** Mensaje para el usuario, en español. */
   message: string;

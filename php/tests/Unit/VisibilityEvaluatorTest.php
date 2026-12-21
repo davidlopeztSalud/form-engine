@@ -16,7 +16,7 @@ use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Conformidad con spec/visibility/visibility-cases.json5 y grafo de dependencias.
+ * Conformidad con los casos de spec/visibility y grafo de dependencias.
  */
 final class VisibilityEvaluatorTest extends TestCase
 {
@@ -33,11 +33,18 @@ final class VisibilityEvaluatorTest extends TestCase
         return (new DefinitionReader())->read((string) json_encode(self::spec()['definition']));
     }
 
-    /** @return iterable<string, array{array<string, mixed>, list<string>, list<string>}> */
+    /** @return iterable<string, array{FormDefinition, array<string, mixed>, list<string>, list<string>}> */
     public static function cases(): iterable
     {
-        foreach (self::spec()['cases'] as $case) {
-            yield $case['name'] => [$case['answers'], $case['visible'], $case['required']];
+        $base = __DIR__ . '/../../../spec/';
+        foreach (glob($base . 'visibility/*.json5') ?: [] as $file) {
+            $spec = json5_decode((string) file_get_contents($file), true);
+            $definition = isset($spec['definitionFile'])
+                ? (new DefinitionReader())->read((string) file_get_contents($base . 'definitions/' . $spec['definitionFile']))
+                : (new DefinitionReader())->read((string) json_encode($spec['definition']));
+            foreach ($spec['cases'] as $case) {
+                yield basename($file) . ': ' . $case['name'] => [$definition, $case['answers'], $case['visible'], $case['required']];
+            }
         }
     }
 
@@ -48,10 +55,10 @@ final class VisibilityEvaluatorTest extends TestCase
      */
     #[Test]
     #[DataProvider('cases')]
-    public function calcula_lo_que_se_ve_y_lo_obligatorio(array $answers, array $visible, array $required): void
+    public function calcula_lo_que_se_ve_y_lo_obligatorio(FormDefinition $definition, array $answers, array $visible, array $required): void
     {
         $evaluation = (new VisibilityEvaluator(new ExpressionEvaluator(EngineConfig::defaults())))
-            ->evaluate(self::definition(), $answers);
+            ->evaluate($definition, $answers);
 
         self::assertSame($visible, $evaluation->visible);
         self::assertSame($required, $evaluation->required);
@@ -62,8 +69,8 @@ final class VisibilityEvaluatorTest extends TestCase
     {
         $order = (new DependencyGraph(self::definition()))->evaluationOrder();
 
-        self::assertLessThan(array_search('unlockDate', $order, true), array_search('indefinite', $order, true));
-        self::assertLessThan(array_search('currentReason', $order, true), array_search('currentSchedule', $order, true));
+        self::assertLessThan(array_search('endDate', $order, true), array_search('openEnded', $order, true));
+        self::assertLessThan(array_search('loanNotes', $order, true), array_search('loanReference', $order, true));
     }
 
     #[Test]

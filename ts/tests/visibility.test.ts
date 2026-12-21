@@ -1,7 +1,7 @@
 /**
  * @file Pruebas de visibilidad y obligatoriedad: conformidad con los casos comunes y grafo.
  */
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import JSON5 from 'json5';
@@ -14,12 +14,33 @@ interface VisibilityCase {
   required: string[];
 }
 
-const file = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'spec', 'visibility', 'visibility-cases.json5');
-const spec = JSON5.parse(readFileSync(file, 'utf8')) as { definition: FormDefinition; cases: VisibilityCase[] };
+/** Fichero de casos: trae su definición o el nombre de una de `spec/definitions`. */
+interface VisibilitySpec {
+  definition?: FormDefinition;
+  definitionFile?: string;
+  cases: VisibilityCase[];
+}
 
-describe('casos de conformidad de visibilidad y obligatoriedad', () => {
-  it.each(spec.cases.map((c) => [c.name, c] as const))('%s', (_name, testCase) => {
-    const result = evaluateForm(spec.definition, testCase.answers);
+const specDir = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'spec');
+/**
+ * Lee un fichero JSON5 de `spec/`.
+ * @param parts - Ruta dentro de `spec/`.
+ * @returns Contenido ya leído.
+ */
+const readJson5 = (...parts: string[]): unknown => JSON5.parse(readFileSync(join(specDir, ...parts), 'utf8'));
+const spec = readJson5('visibility', 'visibility-cases.json5') as VisibilitySpec & { definition: FormDefinition };
+
+const suites = readdirSync(join(specDir, 'visibility')).filter((f) => f.endsWith('.json5')).sort().map((file) => {
+  const suite = readJson5('visibility', file) as VisibilitySpec;
+  const definition = suite.definitionFile
+    ? (readJson5('definitions', suite.definitionFile) as FormDefinition)
+    : (suite.definition as FormDefinition);
+  return { file, definition, cases: suite.cases };
+});
+
+describe.each(suites)('casos de conformidad de visibilidad y obligatoriedad: $file', ({ definition, cases }) => {
+  it.each(cases.map((c) => [c.name, c] as const))('%s', (_name, testCase) => {
+    const result = evaluateForm(definition, testCase.answers);
     expect(result.visible).toEqual(testCase.visible);
     expect(result.required).toEqual(testCase.required);
   });
@@ -28,8 +49,8 @@ describe('casos de conformidad de visibilidad y obligatoriedad', () => {
 describe('grafo de dependencias', () => {
   it('evalúa cada pregunta después de las que depende', () => {
     const order = evaluationOrder(spec.definition);
-    expect(order.indexOf('indefinite')).toBeLessThan(order.indexOf('unlockDate'));
-    expect(order.indexOf('currentSchedule')).toBeLessThan(order.indexOf('currentReason'));
+    expect(order.indexOf('openEnded')).toBeLessThan(order.indexOf('endDate'));
+    expect(order.indexOf('loanReference')).toBeLessThan(order.indexOf('loanNotes'));
   });
 
   it('detecta las dependencias en círculo', () => {

@@ -14,7 +14,7 @@ final class DefinitionReaderTest extends TestCase
 {
     private static function reference(): string
     {
-        return (string) file_get_contents(__DIR__ . '/../../../spec/definitions/schedule-change-request.json5');
+        return (string) file_get_contents(__DIR__ . '/../../../spec/definitions/material-request.json5');
     }
 
     #[Test]
@@ -23,9 +23,9 @@ final class DefinitionReaderTest extends TestCase
         $definition = (new DefinitionReader())->read(self::reference());
 
         self::assertSame(1, $definition->format);
-        self::assertCount(3, $definition->sections);
-        self::assertCount(9, $definition->questions());
-        self::assertSame('AGENDAS', $definition->question('schedule')['catalog']);
+        self::assertCount(4, $definition->sections);
+        self::assertCount(10, $definition->questions());
+        self::assertSame('ITEMS', $definition->question('item')['catalog']);
         self::assertNull($definition->question('noExiste'));
         self::assertCount(1, $definition->rules);
         self::assertNull($definition->attachments, 'Sin adjuntos en la definición: valores por defecto');
@@ -50,6 +50,26 @@ final class DefinitionReaderTest extends TestCase
         $b = $reader->read("{ sections: [{ elements: [{ label: 'X', type: 'date', key: 'x' }], title: 'A' }], format: 1 }");
 
         self::assertSame($a->fingerprint(), $b->fingerprint());
+    }
+
+    /** @return iterable<string, array{string, int, int, int}> */
+    public static function exampleDefinitions(): iterable
+    {
+        yield 'definición mínima' => ['minimal.json5', 1, 1, 0];
+        yield 'solicitud de material' => ['material-request.json5', 4, 10, 1];
+        yield 'inscripción a un curso' => ['course-registration.json5', 2, 7, 1];
+    }
+
+    #[Test]
+    #[DataProvider('exampleDefinitions')]
+    public function lee_todas_las_definiciones_de_ejemplo(string $file, int $sections, int $questions, int $rules): void
+    {
+        $source = (string) file_get_contents(__DIR__ . '/../../../spec/definitions/' . $file);
+        $definition = (new DefinitionReader())->read($source);
+
+        self::assertCount($sections, $definition->sections);
+        self::assertCount($questions, $definition->questions());
+        self::assertCount($rules, $definition->rules ?? []);
     }
 
     /** @return iterable<string, array{string, string}> */

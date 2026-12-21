@@ -1,0 +1,7 @@
+// La definición más pequeña que admite el formato 1: una sección con una pregunta.
+{
+  format: 1,
+  sections: [
+    { title: 'Datos', elements: [{ key: 'name', type: 'short_text', label: 'Nombre' }] },
+  ],
+}
