@@ -7,6 +7,9 @@ namespace Hugf\FormEngine;
 use Hugf\FormEngine\Config\EngineConfig;
 use Hugf\FormEngine\Contracts\ActivityLog;
 use Hugf\FormEngine\Contracts\EngineContext;
+use Hugf\FormEngine\Definition\DefinitionReader;
+use Hugf\FormEngine\Definition\FormDefinition;
+use Hugf\FormEngine\Exceptions\InvalidDefinitionException;
 use Hugf\FormEngine\Exceptions\NotImplementedException;
 use Hugf\FormEngine\Registry\PieceRegistry;
 use Hugf\FormEngine\Validation\ValidationError;
@@ -15,16 +18,23 @@ use Hugf\FormEngine\Validation\ValidationError;
  * Fachada del motor: única puerta de entrada. La aplicación no usa ningún
  * otro componente interno directamente.
  *
- * Esqueleto: los métodos están declarados y documentados; su lógica se
- * construye en la fase 1 (núcleo).
+ * Fase 1 en construcción: load() ya lee la definición; el resto de métodos
+ * están declarados y documentados y se completan en esta fase.
  */
 final class FormEngine
 {
+    private readonly DefinitionReader $reader;
+
+    private ?FormDefinition $definition = null;
+
+    private ?EngineContext $context = null;
+
     public function __construct(
         private readonly EngineConfig $config,
         private readonly PieceRegistry $registry,
         private readonly ActivityLog $activityLog,
     ) {
+        $this->reader = new DefinitionReader();
     }
 
     public function config(): EngineConfig
@@ -38,11 +48,27 @@ final class FormEngine
     }
 
     /**
-     * Carga una definición (el JSON que la aplicación lee de su base de datos).
+     * Carga una definición: el JSON5 que la aplicación lee de su base de
+     * datos, o el JSON ya leído (JSON es JSON5 válido).
+     *
+     * @throws InvalidDefinitionException Si la definición no se puede leer
      */
-    public function load(string $definitionJson, EngineContext $context): void
+    public function load(string $definitionSource, EngineContext $context): FormDefinition
     {
-        throw NotImplementedException::feature('FormEngine::load');
+        $this->definition = $this->reader->read($definitionSource);
+        $this->context = $context;
+        $this->activityLog->record('definition.read', 'definition_reader', 'OK', [
+            'format' => $this->definition->format,
+            'fingerprint' => $this->definition->fingerprint(),
+        ]);
+
+        return $this->definition;
+    }
+
+    /** Definición cargada, o null si todavía no se ha cargado ninguna. */
+    public function definition(): ?FormDefinition
+    {
+        return $this->definition;
     }
 
     /**
