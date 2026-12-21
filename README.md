@@ -1,6 +1,6 @@
 # form-engine
 
-Motor de formularios independiente y reutilizable. Lee la definición de un formulario (JSON), pinta el formulario, aplica su lógica (condiciones, cálculos, filtros), valida las respuestas y produce sus salidas. No conoce la base de datos ni las pantallas de ninguna aplicación: se comunica con ellas solo a través de **adaptadores** y **hooks**.
+Motor de formularios independiente y reutilizable. Lee la definición de un formulario (escrita en [JSON5](https://json5.org/), que admite comentarios), pinta el formulario, aplica su lógica (condiciones, cálculos, filtros), valida las respuestas y produce sus salidas. No conoce la base de datos ni las pantallas de ninguna aplicación: se comunica con ellas solo a través de **adaptadores** y **hooks**.
 
 Se creó para la aplicación de solicitudes del Hospital Universitario de Getafe (Tickets), pero no depende de ella.
 
@@ -12,14 +12,14 @@ Se creó para la aplicación de solicitudes del Hospital Universitario de Getafe
 |---------|---------|
 | `php/` | Paquete de Composer `hugf/form-engine` (espacio de nombres `Hugf\FormEngine`): la parte de servidor |
 | `ts/` | Paquete de npm `@hugf/form-engine`: la parte de pantalla (TypeScript) |
-| `spec/` | Lo que comparten las dos partes: el esquema de la definición, los casos de prueba del lenguaje de expresiones y las definiciones de referencia |
+| `spec/` | Lo que comparten las dos partes: el esquema de la definición (`schema/format-1.schema.json`), los casos de prueba del lenguaje de expresiones y las definiciones de referencia (`.json5`) |
 | `docs/` | Decisiones técnicas (ADR) y guías |
 
 ## Principios
 
 - **Minimalista:** un juego pequeño y cerrado de piezas.
 - **Extensible:** cada pieza nueva (tipo de pregunta, regla, adaptador, hook) es una clase más, registrada en el registro de piezas, sin tocar las demás.
-- **Declarativo:** la definición dice qué piezas usa y con qué parámetros; nunca contiene código.
+- **Declarativo:** la definición dice qué piezas usa y con qué parámetros; nunca contiene código. Se escribe en JSON5 para poder documentarla con comentarios; el esquema se aplica al resultado de leerla.
 - **Sin acceso a datos:** el motor no lee ni escribe en ninguna base de datos. La definición se la entrega la aplicación, y cualquier otro dato lo pide a un adaptador de entrada que implementa la aplicación.
 - **Sin límites fijados en el código:** todo límite es un parámetro de `EngineConfig` con su valor por defecto.
 - **Compatible hacia atrás:** cada definición indica la versión de su formato, y cada pieza tiene versión; una versión publicada nunca cambia de comportamiento.
@@ -51,4 +51,4 @@ cd php && composer install && composer test
 cd ts && npm install && npm test
 ```
 
-Convenciones: código e identificadores en inglés; documentación y comentarios en español; PHPDoc y TSDoc en las clases y funciones públicas; `CHANGELOG.md` con [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versiones SemVer.
+Convenciones: código, identificadores y estructura de la definición (claves, tipos de pregunta, operadores, códigos de error) en inglés; solo los textos que ve el usuario van en español. Documentación y comentarios en español, con PHPDoc en PHP y [JSDoc](https://jsdoc.app/) en TypeScript; `CHANGELOG.md` con [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versiones SemVer.

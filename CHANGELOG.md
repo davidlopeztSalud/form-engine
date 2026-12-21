@@ -1,0 +1,23 @@
+# Registro de cambios
+
+Todos los cambios relevantes de este paquete se anotan aquí. El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y el paquete usa [versionado semántico](https://semver.org/lang/es/).
+
+## [Sin publicar]
+
+### Añadido
+
+- Esqueleto del motor: paquete de PHP `hugf/form-engine` y de npm `@hugf/form-engine`.
+- Interfaces de las piezas: `QuestionType`, `Rule`, `InputAdapter`, `OutputAdapter`, `Hook` y `ActivityLog`.
+- `PieceRegistry` con piezas por nombre y versión.
+- `EngineConfig` con todos los límites configurables y el tiempo máximo de cada hook por prioridad.
+- Modelo de errores común (`ValidationError`, códigos iniciales).
+- Eventos y puntos de extensión (`Event`, `ExtensionPoint`, `HookKind`, `HookScope`).
+- Fachada `FormEngine` con sus métodos declarados (lógica pendiente de la fase 1).
+- Esquema JSON del formato 1, definición de referencia en JSON5 y casos de conformidad de las expresiones en `spec/`, con la estructura en inglés.
+- Lectura de JSON5 con `colinodell/json5` (PHP) y `json5` (TypeScript).
+- Pruebas base, prueba de independencia e integración continua.
+
+### Seguridad
+
+- `ts/.npmrc` con `ignore-scripts=true` y `audit=true`; la integración continua ejecuta `npm audit` y `lockfile-lint`.
+- Vitest 5, que corrige las vulnerabilidades de Vitest 3 y de `tinypool`.
