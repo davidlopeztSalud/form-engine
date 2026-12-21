@@ -11,7 +11,7 @@ namespace Hugf\FormEngine\Contracts;
  */
 interface Piece
 {
-    /** Nombre con el que la definición se refiere a la pieza, p. ej. "catalogo". */
+    /** Nombre con el que la definición se refiere a la pieza, p. ej. "catalog". */
     public function name(): string;
 
     /** Versión mayor de la pieza, p. ej. 1. */

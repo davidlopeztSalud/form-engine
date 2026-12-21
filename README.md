@@ -12,7 +12,7 @@ Se creó para la aplicación de solicitudes del Hospital Universitario de Getafe
 |---------|---------|
 | `php/` | Paquete de Composer `hugf/form-engine` (espacio de nombres `Hugf\FormEngine`): la parte de servidor |
 | `ts/` | Paquete de npm `@hugf/form-engine`: la parte de pantalla (TypeScript) |
-| `spec/` | Lo que comparten las dos partes: el esquema de la definición, los casos de prueba del lenguaje de expresiones y las definiciones de referencia |
+| `spec/` | Lo que comparten las dos partes: el esquema de la definición (`schema/format-1.schema.json`), los casos de prueba del lenguaje de expresiones y las definiciones de referencia |
 | `docs/` | Decisiones técnicas (ADR) y guías |
 
 ## Principios
@@ -51,4 +51,4 @@ cd php && composer install && composer test
 cd ts && npm install && npm test
 ```
 
-Convenciones: código e identificadores en inglés; documentación y comentarios en español; PHPDoc y TSDoc en las clases y funciones públicas; `CHANGELOG.md` con [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versiones SemVer.
+Convenciones: código, identificadores y estructura de la definición (claves, tipos de pregunta, operadores, códigos de error) en inglés; solo los textos que ve el usuario van en español. Documentación y comentarios en español, con PHPDoc en PHP y [JSDoc](https://jsdoc.app/) en TypeScript; `CHANGELOG.md` con [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versiones SemVer.

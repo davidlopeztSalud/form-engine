@@ -10,14 +10,14 @@ namespace Hugf\FormEngine\Validation;
  */
 enum ErrorCode: string
 {
-    case Required = 'OBLIGATORIA';
-    case InvalidType = 'TIPO_NO_VALIDO';
-    case OutOfRange = 'FUERA_DE_RANGO';
-    case Length = 'LONGITUD';
-    case InvalidOption = 'OPCION_NO_VALIDA';
-    case Rule = 'REGLA';
+    case Required = 'REQUIRED';
+    case InvalidType = 'INVALID_TYPE';
+    case OutOfRange = 'OUT_OF_RANGE';
+    case Length = 'LENGTH';
+    case InvalidOption = 'INVALID_OPTION';
+    case Rule = 'RULE';
     case Veto = 'VETO';
-    case InvalidAttachment = 'ADJUNTO_NO_VALIDO';
-    case InvalidDefinition = 'DEFINICION_NO_VALIDA';
-    case Conflict = 'CONFLICTO';
+    case InvalidAttachment = 'INVALID_ATTACHMENT';
+    case InvalidDefinition = 'INVALID_DEFINITION';
+    case Conflict = 'CONFLICT';
 }

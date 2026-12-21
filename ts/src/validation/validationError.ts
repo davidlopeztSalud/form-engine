@@ -1,25 +1,29 @@
-/** Códigos de error iniciales; cada pieza puede añadir los suyos. */
+/**
+ * @file Modelo de errores común del motor, con la misma forma en el servidor y en la API.
+ */
+
+/** Códigos de error iniciales. Cada pieza puede añadir los suyos. */
 export const ErrorCode = {
-  Required: 'OBLIGATORIA',
-  InvalidType: 'TIPO_NO_VALIDO',
-  OutOfRange: 'FUERA_DE_RANGO',
-  Length: 'LONGITUD',
-  InvalidOption: 'OPCION_NO_VALIDA',
-  Rule: 'REGLA',
+  Required: 'REQUIRED',
+  InvalidType: 'INVALID_TYPE',
+  OutOfRange: 'OUT_OF_RANGE',
+  Length: 'LENGTH',
+  InvalidOption: 'INVALID_OPTION',
+  Rule: 'RULE',
   Veto: 'VETO',
-  InvalidAttachment: 'ADJUNTO_NO_VALIDO',
-  InvalidDefinition: 'DEFINICION_NO_VALIDA',
-  Conflict: 'CONFLICTO',
+  InvalidAttachment: 'INVALID_ATTACHMENT',
+  InvalidDefinition: 'INVALID_DEFINITION',
+  Conflict: 'CONFLICT',
 } as const;
 
-/**
- * Error común del motor, con la misma forma que en el servidor y en la API.
- */
+/** Error de validación del motor. */
 export interface ValidationError {
-  codigo: string;
-  /** Pregunta a la que se refiere, p. ej. "prestaciones[2].pacientes"; vacío si es general. */
-  ruta: string;
+  /** Código fijo en mayúsculas (ver {@link ErrorCode}). */
+  code: string;
+  /** Pregunta a la que se refiere, p. ej. `prestaciones[2].patients`; vacío si es general. */
+  path: string;
   /** Mensaje para el usuario, en español. */
-  mensaje: string;
-  parametros: Record<string, string | number | boolean | null>;
+  message: string;
+  /** Datos del error, p. ej. el mínimo permitido. */
+  parameters: Record<string, string | number | boolean | null>;
 }

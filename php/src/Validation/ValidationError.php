@@ -15,7 +15,7 @@ final readonly class ValidationError implements JsonSerializable
 {
     /**
      * @param string $code Código fijo en mayúsculas (ver ErrorCode)
-     * @param string $path Pregunta a la que se refiere, p. ej. "prestaciones[2].pacientes"; vacío si es general
+     * @param string $path Pregunta a la que se refiere, p. ej. "services[2].patients"; vacío si es general
      * @param string $message Mensaje para el usuario, en español
      * @param array<string, scalar|null> $parameters Datos del error, p. ej. el mínimo permitido
      */
@@ -32,14 +32,18 @@ final readonly class ValidationError implements JsonSerializable
         return new self($code->value, $path, $message, $parameters);
     }
 
-    /** @return array{codigo: string, ruta: string, mensaje: string, parametros: array<string, scalar|null>} */
+    /**
+     * Forma del error en la API y en la pantalla.
+     *
+     * @return array{code: string, path: string, message: string, parameters: array<string, scalar|null>}
+     */
     public function jsonSerialize(): array
     {
         return [
-            'codigo' => $this->code,
-            'ruta' => $this->path,
-            'mensaje' => $this->message,
-            'parametros' => $this->parameters,
+            'code' => $this->code,
+            'path' => $this->path,
+            'message' => $this->message,
+            'parameters' => $this->parameters,
         ];
     }
 }

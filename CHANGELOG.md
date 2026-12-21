@@ -13,5 +13,5 @@ Todos los cambios relevantes de este paquete se anotan aquí. El formato sigue [
 - Modelo de errores común (`ValidationError`, códigos iniciales).
 - Eventos y puntos de extensión (`Event`, `ExtensionPoint`, `HookKind`, `HookScope`).
 - Fachada `FormEngine` con sus métodos declarados (lógica pendiente de la fase 1).
-- Esquema JSON del formato 1, definición de referencia y casos de conformidad de las expresiones en `spec/`.
+- Esquema JSON del formato 1, definición de referencia y casos de conformidad de las expresiones en `spec/`, con la estructura en inglés.
 - Pruebas base, prueba de independencia e integración continua.

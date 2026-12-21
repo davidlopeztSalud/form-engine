@@ -17,9 +17,9 @@ final class SpecFilesTest extends TestCase
     /** @return iterable<string, array{string}> */
     public static function files(): iterable
     {
-        yield 'esquema del formato 1' => ['schema/formato-1.schema.json'];
-        yield 'definición de referencia' => ['definitions/modificacion-planificacion-agendas.json'];
-        yield 'casos de expresiones' => ['expressions/expresiones.casos.json'];
+        yield 'esquema del formato 1' => ['schema/format-1.schema.json'];
+        yield 'definición de referencia' => ['definitions/schedule-change-request.json'];
+        yield 'casos de expresiones' => ['expressions/expression-cases.json'];
     }
 
     #[Test]

@@ -1,3 +1,6 @@
+/**
+ * @file Pruebas de los ficheros compartidos de `spec/`.
+ */
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
@@ -9,47 +12,47 @@ const read = (path: string): unknown => JSON.parse(readFileSync(join(spec, path)
 
 describe('esquema del formato 1', () => {
   const ajv = new Ajv2020({ allErrors: true, strict: false });
-  const validate = ajv.compile(read('schema/formato-1.schema.json') as object);
+  const validate = ajv.compile(read('schema/format-1.schema.json') as object);
 
   it('admite la definición de referencia de la Solicitud de modificación de planificación de agendas', () => {
-    const ok = validate(read('definitions/modificacion-planificacion-agendas.json'));
+    const ok = validate(read('definitions/schedule-change-request.json'));
     expect(validate.errors ?? []).toEqual([]);
     expect(ok).toBe(true);
   });
 
   it('rechaza una definición sin secciones', () => {
-    expect(validate({ formato: 1, secciones: [] })).toBe(false);
+    expect(validate({ format: 1, sections: [] })).toBe(false);
   });
 
   it('rechaza una pregunta buscable que no es personal', () => {
-    const definicion = {
-      formato: 1,
-      secciones: [{ titulo: 'A', elementos: [{ clave: 'x', tipo: 'texto_corto', etiqueta: 'X', buscable: true }] }],
+    const definition = {
+      format: 1,
+      sections: [{ title: 'A', elements: [{ key: 'x', type: 'short_text', label: 'X', searchable: true }] }],
     };
-    expect(validate(definicion)).toBe(false);
+    expect(validate(definition)).toBe(false);
   });
 
   it('rechaza un operador que no existe', () => {
-    const definicion = {
-      formato: 1,
-      secciones: [{ titulo: 'A', elementos: [
-        { clave: 'x', tipo: 'texto_corto', etiqueta: 'X', visible_si: { pregunta: 'y', op: 'parecido', valor: 1 } },
+    const definition = {
+      format: 1,
+      sections: [{ title: 'A', elements: [
+        { key: 'x', type: 'short_text', label: 'X', visibleIf: { question: 'y', op: 'like', value: 1 } },
       ] }],
     };
-    expect(validate(definicion)).toBe(false);
+    expect(validate(definition)).toBe(false);
   });
 
   it('los tipos de TypeScript aceptan la definición de referencia', () => {
-    const definicion = read('definitions/modificacion-planificacion-agendas.json') as FormDefinition;
-    expect(definicion.formato).toBe(1);
+    const definition = read('definitions/schedule-change-request.json') as FormDefinition;
+    expect(definition.format).toBe(1);
   });
 });
 
 describe('casos de conformidad del lenguaje de expresiones', () => {
   it('son JSON válido y todos tienen resultado esperado', () => {
-    const { casos } = read('expressions/expresiones.casos.json') as { casos: { nombre: string; esperado: boolean }[] };
-    expect(casos.length).toBeGreaterThan(0);
-    for (const caso of casos) expect(typeof caso.esperado).toBe('boolean');
+    const { cases } = read('expressions/expression-cases.json') as { cases: { name: string; expected: boolean }[] };
+    expect(cases.length).toBeGreaterThan(0);
+    for (const testCase of cases) expect(typeof testCase.expected).toBe('boolean');
   });
 
   it.todo('el evaluador de pantalla da el resultado esperado en todos (fase 1)');

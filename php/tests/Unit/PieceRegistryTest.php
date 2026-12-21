@@ -17,24 +17,24 @@ final class PieceRegistryTest extends TestCase
     public function registra_y_devuelve_una_pieza_por_nombre_y_version(): void
     {
         $registry = new PieceRegistry();
-        $v1 = new FakeQuestionType('fecha', 1);
-        $v2 = new FakeQuestionType('fecha', 2);
+        $v1 = new FakeQuestionType('date', 1);
+        $v2 = new FakeQuestionType('date', 2);
         $registry->register($v1);
         $registry->register($v2);
 
-        self::assertSame($v1, $registry->get(QuestionType::class, 'fecha', 1));
-        self::assertSame($v2, $registry->get(QuestionType::class, 'fecha'), 'Sin versión, la más reciente');
-        self::assertSame(['question_type' => ['fecha' => [1, 2]]], $registry->inventory());
+        self::assertSame($v1, $registry->get(QuestionType::class, 'date', 1));
+        self::assertSame($v2, $registry->get(QuestionType::class, 'date'), 'Sin versión, la más reciente');
+        self::assertSame(['question_type' => ['date' => [1, 2]]], $registry->inventory());
     }
 
     #[Test]
     public function no_admite_la_misma_version_dos_veces(): void
     {
         $registry = new PieceRegistry();
-        $registry->register(new FakeQuestionType('fecha', 1));
+        $registry->register(new FakeQuestionType('date', 1));
 
         $this->expectException(DuplicatePieceException::class);
-        $registry->register(new FakeQuestionType('fecha', 1));
+        $registry->register(new FakeQuestionType('date', 1));
     }
 
     #[Test]
@@ -42,7 +42,7 @@ final class PieceRegistryTest extends TestCase
     {
         $this->expectException(UnknownPieceException::class);
 
-        (new PieceRegistry())->get(QuestionType::class, 'firma', 1);
+        (new PieceRegistry())->get(QuestionType::class, 'signature', 1);
     }
 }
 

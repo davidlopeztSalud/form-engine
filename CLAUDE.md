@@ -5,11 +5,12 @@ Este archivo es para el asistente de IA. El diseño completo del motor está en 
 ## Reglas
 
 - El motor es **independiente**: nada de Laravel, de clases de una aplicación ni de acceso a base de datos. La prueba `IndependenceTest` lo vigila.
-- Identificadores del código en **inglés**; documentación, mensajes y comentarios en **español**; claves del JSON de la definición en español (son datos de la base de datos de la aplicación).
+- Identificadores del código y estructura de la definición (claves del JSON, tipos de pregunta, operadores, códigos de error) en **inglés**. En **español** solo los textos que ve el usuario (etiquetas, ayudas, mensajes), la documentación y los comentarios.
+- Comentarios de documentación: PHPDoc en PHP y [JSDoc](https://jsdoc.app/) en TypeScript, en español, en todo lo exportado o público.
 - Ningún límite en el código: todo es un parámetro de `EngineConfig` con valor por defecto.
 - Una pieza publicada no cambia su comportamiento: si cambia, nueva versión mayor.
 - Lo que comparten PHP y TypeScript vive en `spec/`, y las dos partes lo prueban.
-- Git Flow (`main`, `develop`, `feature/*`), `CHANGELOG.md` con Keep a Changelog y SemVer, PHPDoc y TSDoc.
+- Git Flow (`main`, `develop`, `feature/*`), `CHANGELOG.md` con Keep a Changelog y SemVer.
 - Autor de los commits: la persona del equipo que dirige la sesión; Claude como coautor (`Co-Authored-By: Claude <noreply@anthropic.com>`). No abrir pull requests si el equipo no lo pide.
 
 ## Comandos

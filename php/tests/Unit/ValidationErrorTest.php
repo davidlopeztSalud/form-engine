@@ -14,10 +14,10 @@ final class ValidationErrorTest extends TestCase
     #[Test]
     public function tiene_siempre_la_misma_forma_en_json(): void
     {
-        $error = ValidationError::of(ErrorCode::OutOfRange, 'prestaciones[2].pacientes', 'Debe ser 0 o más.', ['min' => 0]);
+        $error = ValidationError::of(ErrorCode::OutOfRange, 'services[2].patients', 'Debe ser 0 o más.', ['min' => 0]);
 
         self::assertSame(
-            '{"codigo":"FUERA_DE_RANGO","ruta":"prestaciones[2].pacientes","mensaje":"Debe ser 0 o más.","parametros":{"min":0}}',
+            '{"code":"OUT_OF_RANGE","path":"services[2].patients","message":"Debe ser 0 o más.","parameters":{"min":0}}',
             json_encode($error, JSON_UNESCAPED_UNICODE),
         );
     }
