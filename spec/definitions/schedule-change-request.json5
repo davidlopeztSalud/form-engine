@@ -1,0 +1,46 @@
+// Solicitud de modificación de planificación de agendas: definición de referencia.
+// Las claves van en inglés; los textos que ve el usuario, en español.
+// Esta definición y sus resultados esperados no pueden cambiar entre versiones del motor.
+{
+  format: 1,
+  sections: [
+    {
+      title: 'Agenda afectada',
+      elements: [
+        { key: 'place', type: 'catalog', catalog: 'LUGARES', label: 'Lugar', required: true },
+        { key: 'service', type: 'catalog', catalog: 'SERVICIOS', label: 'Servicio', required: true },
+        // Solo las agendas del lugar y el servicio elegidos.
+        { key: 'schedule', type: 'catalog', catalog: 'AGENDAS', label: 'Agenda', required: true, dependsOn: ['place', 'service'] },
+        // Solo los facultativos del servicio elegido; sus nombres se guardan cifrados en el catálogo.
+        { key: 'physician', type: 'catalog', catalog: 'FACULTATIVOS', label: 'Facultativo', dependsOn: ['service'] },
+      ],
+    },
+    {
+      title: 'Bloqueo y desbloqueo',
+      help: 'Opcional. Si no hay fecha de desbloqueo, el bloqueo es indefinido.',
+      elements: [
+        { key: 'lockDate', type: 'date', label: 'Fecha de bloqueo' },
+        { key: 'unlockDate', type: 'date', label: 'Fecha de desbloqueo' },
+      ],
+    },
+    {
+      title: 'Petición',
+      elements: [
+        { key: 'newAppointments', type: 'long_text', label: 'Nuevas citas' },
+        { key: 'patients', type: 'number', label: 'Nº de pacientes afectados', required: true, min: 0 },
+        { key: 'reason', type: 'long_text', label: 'Motivo', required: true, maxLength: 2000 },
+      ],
+    },
+  ],
+  rules: [
+    {
+      // Solo se comprueba si hay las dos fechas.
+      when: { all: [
+        { not: { question: 'lockDate', op: 'empty' } },
+        { not: { question: 'unlockDate', op: 'empty' } },
+      ] },
+      requires: { question: 'unlockDate', op: 'gte', value: { question: 'lockDate' } },
+      message: 'La fecha de desbloqueo no puede ser anterior a la de bloqueo.',
+    },
+  ],
+}

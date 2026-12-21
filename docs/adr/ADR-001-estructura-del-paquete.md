@@ -14,6 +14,8 @@ El motor de formularios nace para la aplicación de solicitudes del Hospital Uni
 - El motor no depende de ningún framework ni de ninguna aplicación, ni accede a la base de datos: una prueba de arquitectura lo comprueba.
 - Las piezas (tipos de pregunta, reglas, adaptadores y hooks) son interfaces; las aplicaciones aportan sus implementaciones y las dan de alta en el registro de piezas.
 - Ningún límite está en el código: todos son parámetros de `EngineConfig` con valor por defecto.
+- La estructura de la definición (claves, tipos, operadores, códigos) va en inglés; solo los textos que ve el usuario van en español.
+- Las definiciones se escriben en JSON5, que admite comentarios; el esquema JSON se aplica al resultado de leerlas.
 
 ## Consecuencias
 

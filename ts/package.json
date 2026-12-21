@@ -23,5 +23,8 @@
     "ajv": "^8.17.1",
     "typescript": "^5.9.3",
     "vitest": "^3.2.4"
+  },
+  "dependencies": {
+    "json5": "^2.2.3"
   }
 }
