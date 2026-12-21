@@ -21,6 +21,10 @@ Todos los cambios relevantes de este paquete se anotan aquí. El formato sigue [
 - Lectura de JSON5 con `colinodell/json5` (PHP) y `json5` (TypeScript).
 - Pruebas base, prueba de independencia e integración continua.
 
+### Cambiado
+
+- Definición de referencia: Bloqueo y Desbloqueo con inicio, fin y motivo cada uno; el motivo es obligatorio si se indica su fecha de inicio.
+
 ### Seguridad
 
 - `ts/.npmrc` con `ignore-scripts=true` y `audit=true`; la integración continua ejecuta `npm audit` y `lockfile-lint`.

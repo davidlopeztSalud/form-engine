@@ -16,11 +16,24 @@
       ],
     },
     {
-      title: 'Bloqueo y desbloqueo',
-      help: 'Opcional. Si no hay fecha de desbloqueo, el bloqueo es indefinido.',
+      title: 'Bloqueo',
+      help: 'Opcional. Si el bloqueo es indefinido, deje vacía la fecha de fin.',
       elements: [
-        { key: 'lockDate', type: 'date', label: 'Fecha de bloqueo' },
-        { key: 'unlockDate', type: 'date', label: 'Fecha de desbloqueo' },
+        { key: 'blockStart', type: 'date', label: 'Fecha de inicio del bloqueo' },
+        { key: 'blockEnd', type: 'date', label: 'Fecha de fin del bloqueo' },
+        // Obligatorio si hay fecha de inicio del bloqueo.
+        { key: 'blockReason', type: 'long_text', label: 'Motivo del bloqueo',
+          requiredIf: { not: { question: 'blockStart', op: 'empty' } } },
+      ],
+    },
+    {
+      title: 'Desbloqueo',
+      help: 'Opcional. Una fecha de fin necesita fecha de inicio.',
+      elements: [
+        { key: 'unblockStart', type: 'date', label: 'Fecha de inicio del desbloqueo' },
+        { key: 'unblockEnd', type: 'date', label: 'Fecha de fin del desbloqueo' },
+        { key: 'unblockReason', type: 'long_text', label: 'Motivo del desbloqueo',
+          requiredIf: { not: { question: 'unblockStart', op: 'empty' } } },
       ],
     },
     {
@@ -34,13 +47,32 @@
   ],
   rules: [
     {
-      // Solo se comprueba si hay las dos fechas.
+      // La fecha de fin del bloqueo necesita fecha de inicio…
+      when: { not: { question: 'blockEnd', op: 'empty' } },
+      requires: { not: { question: 'blockStart', op: 'empty' } },
+      message: 'Indique la fecha de inicio del bloqueo.',
+    },
+    {
+      // …y no puede ser anterior a ella. Igual en el desbloqueo.
       when: { all: [
-        { not: { question: 'lockDate', op: 'empty' } },
-        { not: { question: 'unlockDate', op: 'empty' } },
+        { not: { question: 'blockStart', op: 'empty' } },
+        { not: { question: 'blockEnd', op: 'empty' } },
       ] },
-      requires: { question: 'unlockDate', op: 'gte', value: { question: 'lockDate' } },
-      message: 'La fecha de desbloqueo no puede ser anterior a la de bloqueo.',
+      requires: { question: 'blockEnd', op: 'gte', value: { question: 'blockStart' } },
+      message: 'La fecha de fin no puede ser anterior a la de inicio.',
+    },
+    {
+      when: { not: { question: 'unblockEnd', op: 'empty' } },
+      requires: { not: { question: 'unblockStart', op: 'empty' } },
+      message: 'Indique la fecha de inicio del desbloqueo.',
+    },
+    {
+      when: { all: [
+        { not: { question: 'unblockStart', op: 'empty' } },
+        { not: { question: 'unblockEnd', op: 'empty' } },
+      ] },
+      requires: { question: 'unblockEnd', op: 'gte', value: { question: 'unblockStart' } },
+      message: 'La fecha de fin no puede ser anterior a la de inicio.',
     },
   ],
 }

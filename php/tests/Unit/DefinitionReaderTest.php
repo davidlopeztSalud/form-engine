@@ -23,11 +23,11 @@ final class DefinitionReaderTest extends TestCase
         $definition = (new DefinitionReader())->read(self::reference());
 
         self::assertSame(1, $definition->format);
-        self::assertCount(3, $definition->sections);
-        self::assertCount(9, $definition->questions());
+        self::assertCount(4, $definition->sections);
+        self::assertCount(13, $definition->questions());
         self::assertSame('AGENDAS', $definition->question('schedule')['catalog']);
         self::assertNull($definition->question('noExiste'));
-        self::assertCount(1, $definition->rules);
+        self::assertCount(4, $definition->rules);
         self::assertNull($definition->attachments, 'Sin adjuntos en la definición: valores por defecto');
     }
 

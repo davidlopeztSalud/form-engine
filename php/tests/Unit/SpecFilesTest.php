@@ -45,6 +45,6 @@ final class SpecFilesTest extends TestCase
         $definition = json5_decode($content, true);
 
         self::assertSame(1, $definition['format']);
-        self::assertCount(3, $definition['sections']);
+        self::assertCount(4, $definition['sections']);
     }
 }
