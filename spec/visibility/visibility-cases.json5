@@ -1,0 +1,77 @@
+// Casos de conformidad de la visibilidad y la obligatoriedad.
+// Los motores de PHP y de TypeScript deben dar exactamente estos resultados.
+// Regla: una pregunta oculta cuenta como vacía para las demás condiciones.
+{
+  description: 'Qué preguntas se ven y cuáles son obligatorias según las respuestas.',
+  definition: {
+    format: 1,
+    sections: [
+      {
+        title: 'Tipo',
+        elements: [
+          { key: 'requestType', type: 'choice', label: 'Tipo de solicitud', required: true,
+            options: [{ value: 'CREATION', label: 'Creación' }, { value: 'MODIFICATION', label: 'Modificación' }] },
+          { type: 'info_text', text: 'Rellene la situación actual solo si modifica una agenda.' },
+        ],
+      },
+      {
+        title: 'Situación actual',
+        // Toda la sección solo se ve en una modificación.
+        visibleIf: { question: 'requestType', op: 'eq', value: 'MODIFICATION' },
+        elements: [
+          { key: 'currentSchedule', type: 'short_text', label: 'Agenda actual', required: true },
+          // Depende de una pregunta de una sección que puede estar oculta.
+          { key: 'currentReason', type: 'long_text', label: 'Motivo del cambio',
+            visibleIf: { not: { question: 'currentSchedule', op: 'empty' } } },
+        ],
+      },
+      {
+        title: 'Bloqueo',
+        elements: [
+          { key: 'lockDate', type: 'date', label: 'Fecha de bloqueo' },
+          { key: 'unlockDate', type: 'date', label: 'Fecha de desbloqueo',
+            requiredIf: { question: 'indefinite', op: 'eq', value: false } },
+          { key: 'indefinite', type: 'yes_no', label: 'Indefinido' },
+        ],
+      },
+    ],
+  },
+  cases: [
+    {
+      name: 'creación: la sección de situación actual no se ve',
+      answers: { requestType: 'CREATION', currentSchedule: 'X', currentReason: 'Y' },
+      visible: ['requestType', 'lockDate', 'unlockDate', 'indefinite'],
+      required: ['requestType'],
+    },
+    {
+      name: 'modificación sin agenda actual: el motivo del cambio no se ve',
+      answers: { requestType: 'MODIFICATION' },
+      visible: ['requestType', 'currentSchedule', 'lockDate', 'unlockDate', 'indefinite'],
+      required: ['requestType', 'currentSchedule'],
+    },
+    {
+      name: 'modificación con agenda actual: el motivo del cambio se ve',
+      answers: { requestType: 'MODIFICATION', currentSchedule: 'CG-Consulta 3' },
+      visible: ['requestType', 'currentSchedule', 'currentReason', 'lockDate', 'unlockDate', 'indefinite'],
+      required: ['requestType', 'currentSchedule'],
+    },
+    {
+      name: 'una respuesta oculta cuenta como vacía: el motivo no se ve aunque haya agenda actual guardada',
+      answers: { requestType: 'CREATION', currentSchedule: 'CG-Consulta 3' },
+      visible: ['requestType', 'lockDate', 'unlockDate', 'indefinite'],
+      required: ['requestType'],
+    },
+    {
+      name: 'requiredIf: la fecha de desbloqueo es obligatoria si no es indefinido',
+      answers: { requestType: 'CREATION', indefinite: false },
+      visible: ['requestType', 'lockDate', 'unlockDate', 'indefinite'],
+      required: ['requestType', 'unlockDate'],
+    },
+    {
+      name: 'requiredIf: sin respuesta a indefinido no es obligatoria',
+      answers: { requestType: 'CREATION' },
+      visible: ['requestType', 'lockDate', 'unlockDate', 'indefinite'],
+      required: ['requestType'],
+    },
+  ],
+}
