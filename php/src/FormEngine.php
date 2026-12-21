@@ -10,6 +10,9 @@ use Hugf\FormEngine\Contracts\EngineContext;
 use Hugf\FormEngine\Definition\DefinitionReader;
 use Hugf\FormEngine\Definition\FormDefinition;
 use Hugf\FormEngine\Exceptions\InvalidDefinitionException;
+use Hugf\FormEngine\Expressions\ExpressionEvaluator;
+use Hugf\FormEngine\Logic\Evaluation;
+use Hugf\FormEngine\Logic\VisibilityEvaluator;
 use Hugf\FormEngine\Exceptions\NotImplementedException;
 use Hugf\FormEngine\Registry\PieceRegistry;
 use Hugf\FormEngine\Validation\ValidationError;
@@ -18,12 +21,16 @@ use Hugf\FormEngine\Validation\ValidationError;
  * Fachada del motor: única puerta de entrada. La aplicación no usa ningún
  * otro componente interno directamente.
  *
- * Fase 1 en construcción: load() ya lee la definición; el resto de métodos
+ * Fase 1 en construcción: load() lee la definición y evaluate() calcula qué se ve y qué es obligatorio; el resto de métodos
  * están declarados y documentados y se completan en esta fase.
  */
 final class FormEngine
 {
     private readonly DefinitionReader $reader;
+
+    private readonly ExpressionEvaluator $expressions;
+
+    private readonly VisibilityEvaluator $visibility;
 
     private ?FormDefinition $definition = null;
 
@@ -35,6 +42,8 @@ final class FormEngine
         private readonly ActivityLog $activityLog,
     ) {
         $this->reader = new DefinitionReader();
+        $this->expressions = new ExpressionEvaluator($config);
+        $this->visibility = new VisibilityEvaluator($this->expressions);
     }
 
     public function config(): EngineConfig
@@ -73,13 +82,20 @@ final class FormEngine
 
     /**
      * Qué preguntas se ven y cuáles son obligatorias con las respuestas dadas.
+     * Una pregunta oculta cuenta como vacía para las demás condiciones.
      *
      * @param array<string, mixed> $answers
-     * @return array{visible: list<string>, required: list<string>}
+     *
+     * @throws \LogicException Si todavía no se ha cargado ninguna definición
      */
-    public function evaluate(array $answers): array
+    public function evaluate(array $answers): Evaluation
     {
-        throw NotImplementedException::feature('FormEngine::evaluate');
+        return $this->visibility->evaluate($this->requireDefinition(), $answers);
+    }
+
+    private function requireDefinition(): FormDefinition
+    {
+        return $this->definition ?? throw new \LogicException('Primero hay que cargar una definición con load().');
     }
 
     /**

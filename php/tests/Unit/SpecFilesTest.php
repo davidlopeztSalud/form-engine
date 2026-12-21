@@ -21,6 +21,7 @@ final class SpecFilesTest extends TestCase
         yield 'esquema del formato 1' => ['schema/format-1.schema.json'];
         yield 'definición de referencia' => ['definitions/schedule-change-request.json5'];
         yield 'casos de expresiones' => ['expressions/expression-cases.json'];
+        yield 'casos de visibilidad' => ['visibility/visibility-cases.json5'];
     }
 
     #[Test]
