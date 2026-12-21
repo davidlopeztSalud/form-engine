@@ -3,5 +3,6 @@
  */
 export * from './types/definition.js';
 export * from './validation/validationError.js';
-export { evaluate } from './expressions/evaluator.js';
+export { evaluate, checkLimits, isEmpty, ExpressionLimitError } from './expressions/evaluator.js';
+export type { ExpressionLimits } from './expressions/evaluator.js';
 export { defaultEngineConfig } from './config.js';

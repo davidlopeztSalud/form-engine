@@ -64,5 +64,4 @@ describe('casos de conformidad del lenguaje de expresiones', () => {
     for (const testCase of cases) expect(typeof testCase.expected).toBe('boolean');
   });
 
-  it.todo('el evaluador de pantalla da el resultado esperado en todos (fase 1)');
 });
