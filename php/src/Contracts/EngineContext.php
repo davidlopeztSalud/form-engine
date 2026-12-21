@@ -14,7 +14,7 @@ interface EngineContext
     public function userId(): int|string|null;
 
     /** Identificador de la solicitud, o null si aún no existe. */
-    public function ticketId(): int|string|null;
+    public function submissionId(): int|string|null;
 
     /** @return array<string, mixed> Respuestas actuales */
     public function answers(): array;

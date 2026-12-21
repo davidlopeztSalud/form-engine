@@ -21,9 +21,9 @@ enum ExtensionPoint: string
     case Options = 'options';
     case Calculate = 'calculate';
     case OutputHandle = 'output.handle';
-    case TicketOpen = 'ticket.open';
-    case TicketSave = 'ticket.save';
-    case TicketSubmit = 'ticket.submit';
+    case SubmissionOpen = 'submission.open';
+    case SubmissionSave = 'submission.save';
+    case SubmissionSubmit = 'submission.submit';
     case Transition = 'transition';
 
     public function before(): string

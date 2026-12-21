@@ -1,7 +1,7 @@
 /**
  * @file Pruebas de los ficheros compartidos de `spec/`.
  */
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import Ajv2020 from 'ajv/dist/2020.js';
@@ -19,12 +19,19 @@ const read = (path: string): unknown => {
   return path.endsWith('.json5') ? JSON5.parse(text) : JSON.parse(text);
 };
 
+/** Definiciones de ejemplo genéricas de `spec/definitions`. */
+const definitions = readdirSync(join(spec, 'definitions')).filter((file) => file.endsWith('.json5')).sort();
+
 describe('esquema del formato 1', () => {
   const ajv = new Ajv2020({ allErrors: true, strict: false });
   const validate = ajv.compile(read('schema/format-1.schema.json') as object);
 
-  it('admite la definición de referencia de la Solicitud de modificación de planificación de agendas', () => {
-    const ok = validate(read('definitions/schedule-change-request.json5'));
+  it('hay al menos tres definiciones de ejemplo', () => {
+    expect(definitions.length).toBeGreaterThanOrEqual(3);
+  });
+
+  it.each(definitions)('admite la definición de ejemplo %s', (file) => {
+    const ok = validate(read(`definitions/${file}`));
     expect(validate.errors ?? []).toEqual([]);
     expect(ok).toBe(true);
   });
@@ -51,8 +58,8 @@ describe('esquema del formato 1', () => {
     expect(validate(definition)).toBe(false);
   });
 
-  it('los tipos de TypeScript aceptan la definición de referencia', () => {
-    const definition = read('definitions/schedule-change-request.json5') as FormDefinition;
+  it.each(definitions)('los tipos de TypeScript aceptan %s', (file) => {
+    const definition = read(`definitions/${file}`) as FormDefinition;
     expect(definition.format).toBe(1);
   });
 });

@@ -19,7 +19,9 @@ final class SpecFilesTest extends TestCase
     public static function files(): iterable
     {
         yield 'esquema del formato 1' => ['schema/format-1.schema.json'];
-        yield 'definición de referencia' => ['definitions/schedule-change-request.json5'];
+        foreach (glob(__DIR__ . '/../../../spec/definitions/*.json5') ?: [] as $file) {
+            yield 'definición ' . basename($file) => ['definitions/' . basename($file)];
+        }
         yield 'casos de expresiones' => ['expressions/expression-cases.json'];
         yield 'casos de visibilidad' => ['visibility/visibility-cases.json5'];
     }
@@ -39,12 +41,15 @@ final class SpecFilesTest extends TestCase
     }
 
     #[Test]
-    public function la_definicion_de_referencia_indica_su_formato(): void
+    public function hay_definiciones_de_ejemplo_y_todas_indican_su_formato(): void
     {
-        $content = (string) file_get_contents(__DIR__ . '/../../../spec/definitions/schedule-change-request.json5');
-        $definition = json5_decode($content, true);
+        $files = glob(__DIR__ . '/../../../spec/definitions/*.json5') ?: [];
+        self::assertGreaterThanOrEqual(3, count($files));
 
-        self::assertSame(1, $definition['format']);
-        self::assertCount(3, $definition['sections']);
+        foreach ($files as $file) {
+            $definition = json5_decode((string) file_get_contents($file), true);
+            self::assertSame(1, $definition['format'], basename($file));
+            self::assertNotEmpty($definition['sections'], basename($file));
+        }
     }
 }

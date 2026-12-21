@@ -15,7 +15,7 @@ final readonly class ValidationError implements JsonSerializable
 {
     /**
      * @param string $code Código fijo en mayúsculas (ver ErrorCode)
-     * @param string $path Pregunta a la que se refiere, p. ej. "services[2].patients"; vacío si es general
+     * @param string $path Pregunta a la que se refiere, p. ej. "items[2].quantity"; vacío si es general
      * @param string $message Mensaje para el usuario, en español
      * @param array<string, scalar|null> $parameters Datos del error, p. ej. el mínimo permitido
      */

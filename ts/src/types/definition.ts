@@ -19,7 +19,7 @@ export type ComparisonOperator = 'eq' | 'neq' | 'in' | 'contains' | 'empty' | 'g
 
 /**
  * Referencia a la respuesta de otra pregunta, usada como valor de una comparación.
- * @example { question: 'lockDate' }
+ * @example { question: 'startDate' }
  */
 export interface QuestionReference {
   /** Clave de la pregunta a la que se refiere. */

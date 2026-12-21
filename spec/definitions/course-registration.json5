@@ -1,0 +1,57 @@
+// Inscripción a un curso: definición de ejemplo genérica.
+// Cubre selección múltiple, preguntas que se ven según varias condiciones
+// (all, any, in, contains), números con límites y reglas entre preguntas.
+// Esta definición y sus resultados esperados no pueden cambiar entre versiones del motor.
+{
+  format: 1,
+  sections: [
+    {
+      title: 'Curso',
+      elements: [
+        { key: 'course', type: 'catalog', catalog: 'COURSES', label: 'Curso', required: true },
+        { key: 'modality', type: 'choice', label: 'Modalidad', required: true,
+          options: [
+            { value: 'ONSITE', label: 'Presencial' },
+            { value: 'ONLINE', label: 'En línea' },
+            { value: 'MIXED', label: 'Mixta' },
+          ] },
+        // Selección múltiple: la respuesta es una lista.
+        { key: 'days', type: 'choice', multiple: true, label: 'Días preferidos',
+          options: [
+            { value: 'MONDAY', label: 'Lunes' },
+            { value: 'WEDNESDAY', label: 'Miércoles' },
+            { value: 'FRIDAY', label: 'Viernes' },
+          ],
+          visibleIf: { question: 'modality', op: 'in', value: ['ONSITE', 'MIXED'] } },
+        { type: 'info_text', text: 'Los viernes solo hay plazas por la mañana.',
+          visibleIf: { question: 'days', op: 'contains', value: 'FRIDAY' } },
+      ],
+    },
+    {
+      title: 'Participantes',
+      elements: [
+        { key: 'attendees', type: 'number', label: 'Número de participantes', required: true, min: 1, max: 30 },
+        { key: 'needsRoom', type: 'yes_no', label: 'Necesita aula' },
+        // Solo se ve si se necesita aula y el curso no es en línea; si se ve, es obligatoria.
+        { key: 'roomSize', type: 'number', label: 'Plazas del aula', min: 1,
+          visibleIf: { all: [
+            { question: 'needsRoom', op: 'eq', value: true },
+            { question: 'modality', op: 'neq', value: 'ONLINE' },
+          ] },
+          requiredIf: { question: 'needsRoom', op: 'eq', value: true } },
+        { key: 'comments', type: 'long_text', label: 'Comentarios', maxLength: 1000,
+          requiredIf: { any: [
+            { question: 'attendees', op: 'gt', value: 20 },
+            { question: 'modality', op: 'eq', value: 'MIXED' },
+          ] } },
+      ],
+    },
+  ],
+  rules: [
+    {
+      when: { not: { question: 'roomSize', op: 'empty' } },
+      requires: { question: 'roomSize', op: 'gte', value: { question: 'attendees' } },
+      message: 'El aula debe tener al menos tantas plazas como participantes.',
+    },
+  ],
+}

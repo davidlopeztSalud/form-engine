@@ -21,6 +21,11 @@ Todos los cambios relevantes de este paquete se anotan aquí. El formato sigue [
 - Lectura de JSON5 con `colinodell/json5` (PHP) y `json5` (TypeScript).
 - Pruebas base, prueba de independencia e integración continua.
 
+### Cambiado
+
+- `spec/` solo usa ejemplos genéricos: definiciones `minimal`, `material-request` y `course-registration`, y casos de visibilidad y de expresiones sobre ellas. Las pruebas de PHP y TypeScript recorren todas las definiciones y todos los ficheros de casos.
+- Puntos de extensión `submission.open`, `submission.save` y `submission.submit`, y `EngineContext::submissionId()`, en lugar de los nombres ligados a una aplicación.
+
 ### Seguridad
 
 - `ts/.npmrc` con `ignore-scripts=true` y `audit=true`; la integración continua ejecuta `npm audit` y `lockfile-lint`.

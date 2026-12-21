@@ -50,7 +50,7 @@ const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
  * @returns `true` si la expresión se cumple.
  * @throws {ExpressionLimitError} Si la expresión supera los límites.
  * @example
- * evaluate({ question: 'patients', op: 'gt', value: 0 }, { patients: 14 }); // true
+ * evaluate({ question: 'quantity', op: 'gt', value: 0 }, { quantity: 14 }); // true
  */
 export function evaluate(
   expression: Expression,
