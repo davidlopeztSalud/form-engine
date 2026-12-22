@@ -540,6 +540,20 @@ Cada hook es de una de estas tres clases, según lo que necesite hacer:
 
 Cada hook declara su **alcance** (global, un formulario o un componente) y su **prioridad** (el orden en que se ejecutan varios hooks en el mismo punto). Los hooks de veto se ejecutan antes que los de filtro, y estos antes que los observadores. Un hook que falla no deja la operación a medias: si es de veto o de filtro, la operación entera se detiene con un error claro; si es observador, se anota el fallo y la operación sigue.
 
+**Cómo se ejecutan los hooks: un decorador que aplica el motor (M-33).** Las piezas no ejecutan hooks ni saben que existen. Al registrar una pieza (un adaptador, un tipo de pregunta, una regla…), el motor la envuelve en un **decorador** que lanza los eventos y después llama a la pieza real. La pieza de la aplicación solo implementa su interfaz, así que puede heredar de lo que necesite, y no hay forma de saltarse los hooks: todo lo que pasa por el registro queda envuelto. El motor ofrece una forma de obtener la pieza original, sin envolver.
+
+| Momento (`phase`) | Cuándo | Qué puede hacer un hook |
+|-------------------|--------|-------------------------|
+| `before` | Antes de llamar a la pieza | Observar, cambiar los parámetros (filtro) o parar la llamada (veto) |
+| `after` | Cuando la pieza ha devuelto su resultado | Observar o cambiar el resultado (filtro) |
+| `error` | Si la pieza falla | Observar el fallo |
+
+El hook declara el evento y el momento en que actúa, por ejemplo `{ event: 'input.fetch', phase: 'after', hook: 'remove_out_of_stock' }`. En `after` y en `error`, el evento lleva también lo que ha tardado la llamada (`durationMs`), medido por el decorador.
+
+- **Puntos intermedios.** El decorador solo ve la entrada y la salida de un método. Si una pieza quiere ofrecer un punto a mitad de su trabajo (por ejemplo, después de montar una consulta y antes de ejecutarla), lo declara al registrarse y lo emite con el emisor de eventos que recibe en su contexto. El motor ejecuta esos hooks con las mismas reglas, y la comprobación al publicar rechaza un hook enganchado a un evento que no existe.
+- **Sin hooks «alrededor»** (`around`) por ahora: podrían saltarse la pieza o llamarla dos veces sin que el motor lo controle. Lo que haría falta de ellos ya lo cubren el veto y el filtro.
+- **Usos típicos** de los hooks observadores: el **registro de acciones** (qué se hizo, quién y cuándo), la **depuración** (ver los parámetros y resultados de cada pieza) y la **medición de tiempos** (con `durationMs`). Un hook recibe los datos del evento, que pueden incluir respuestas: lo que guarde es responsabilidad de quien lo escribe, y las preguntas marcadas como `personal` le permiten saber qué no debe guardar en claro.
+
 **Cómo obtiene el motor los datos de la base de datos (M-11).** El motor **no accede nunca a la base de datos**: no tiene conexión, ni modelos, ni SQL. Es lo que le permite ser independiente y reutilizable. Todo dato que necesita le llega por dos caminos:
 
 1. **La definición** se la entrega la aplicación al llamar a `FormEngine::load()`: la lee de donde la guarde (por ejemplo, una tabla de versiones de formulario) y se la pasa como texto JSON5 o JSON.
