@@ -66,6 +66,22 @@ final class FormEngineFlowTest extends TestCase
         );
     }
 
+    /** Comprobación al publicar (M-12, M-18, M-35): cada ejemplo se puede publicar y dice qué piezas usa. */
+    #[Test]
+    #[DataProvider('definitions')]
+    public function cada_definicion_de_ejemplo_pasa_la_comprobacion_al_publicar(string $file): void
+    {
+        $registry = PieceRegistry::withBuiltins();
+        $registry->register(new ArrayCatalogAdapter([]));
+        $engine = new FormEngine(EngineConfig::defaults(), $registry, $this->activity);
+
+        $result = $engine->check((string) file_get_contents($file));
+
+        self::assertTrue($result->isValid(), (string) json_encode($result->errors, JSON_UNESCAPED_UNICODE));
+        self::assertSame(1, $result->pieces['question_type'][array_key_first($result->pieces['question_type'])]);
+        self::assertSame('definition.check', $this->activity->entries[0]['event']);
+    }
+
     /** Registro de actividad (M-07): anota lo que hace sin guardar nunca las respuestas. */
     #[Test]
     public function el_registro_de_actividad_no_guarda_los_valores_de_las_respuestas(): void
@@ -154,7 +170,7 @@ final class FormEngineFlowTest extends TestCase
     }
 
     /**
-     * Partes del diseño que todavía no están construidas (fases siguientes): la
+     * Partes del diseño que todavía no están construidas (los hooks): la
      * fachada las declara y avisa con NotImplementedException. Cuando se
      * construyan, esta prueba se sustituye por las suyas (ver docs/pruebas.md).
      */
@@ -163,7 +179,6 @@ final class FormEngineFlowTest extends TestCase
     {
         $this->engine->load((string) file_get_contents(self::SPEC . 'definitions/minimal.json5'), new SimpleContext());
         $pending = [
-            'check' => fn () => $this->engine->check('{ format: 1 }'),
             'dispatch' => fn () => $this->engine->dispatch('submission.submit', new SimpleContext()),
         ];
 

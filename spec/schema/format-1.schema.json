@@ -4,141 +4,375 @@
   "title": "Definición de formulario, formato 1",
   "description": "Forma de la definición de una versión de formulario. Las claves y los valores fijos van en inglés; solo los textos que ve el usuario (etiquetas, ayudas, mensajes) van en español. Cada pieza registrada (tipo de pregunta, regla, adaptador, hook) puede ampliar este esquema con el de sus parámetros.",
   "type": "object",
-  "required": ["format", "sections"],
+  "required": [
+    "format",
+    "sections"
+  ],
   "additionalProperties": false,
   "properties": {
-    "$schema": { "type": "string" },
-    "format": { "const": 1 },
-    "sections": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/section" } },
-    "rules": { "type": "array", "items": { "$ref": "#/$defs/rule" } },
+    "$schema": {
+      "type": "string"
+    },
+    "format": {
+      "const": 1
+    },
+    "sections": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/section"
+      }
+    },
+    "rules": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/rule"
+      }
+    },
     "attachments": {
       "oneOf": [
-        { "const": false },
+        {
+          "const": false
+        },
         {
           "type": "object",
           "additionalProperties": false,
           "properties": {
-            "maxFiles": { "type": "integer", "minimum": 1 },
-            "maxMb": { "type": "integer", "minimum": 1 },
-            "types": { "type": "array", "items": { "type": "string" }, "minItems": 1 }
+            "maxFiles": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "maxMb": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "types": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "minItems": 1
+            }
           }
         }
       ]
     },
-    "outputs": { "type": "array", "items": { "$ref": "#/$defs/output" } },
-    "hooks": { "type": "array", "items": { "$ref": "#/$defs/hook" } }
+    "outputs": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/output"
+      }
+    },
+    "hooks": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/hook"
+      }
+    }
   },
   "$defs": {
-    "key": { "type": "string", "pattern": "^[a-z][a-zA-Z0-9]*$" },
+    "key": {
+      "type": "string",
+      "pattern": "^[a-z][a-zA-Z0-9]*$"
+    },
     "section": {
       "type": "object",
-      "required": ["title", "elements"],
+      "required": [
+        "title",
+        "elements"
+      ],
       "additionalProperties": false,
       "properties": {
-        "title": { "type": "string", "minLength": 1 },
-        "help": { "type": "string" },
-        "visibleIf": { "$ref": "#/$defs/expression" },
-        "elements": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/element" } }
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "help": {
+          "type": "string"
+        },
+        "visibleIf": {
+          "$ref": "#/$defs/expression"
+        },
+        "elements": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/element"
+          }
+        }
       }
     },
     "element": {
-      "oneOf": [
-        { "$ref": "#/$defs/infoText" },
-        { "$ref": "#/$defs/question" }
-      ]
+      "description": "Un texto informativo si su type es info_text; si no, una pregunta. Se decide con if/then/else para que los errores apunten a lo que falta.",
+      "if": {
+        "type": "object",
+        "required": [
+          "type"
+        ],
+        "properties": {
+          "type": {
+            "const": "info_text"
+          }
+        }
+      },
+      "then": {
+        "$ref": "#/$defs/infoText"
+      },
+      "else": {
+        "$ref": "#/$defs/question"
+      }
     },
     "infoText": {
       "type": "object",
-      "required": ["type", "text"],
+      "required": [
+        "type",
+        "text"
+      ],
       "additionalProperties": false,
       "properties": {
-        "type": { "const": "info_text" },
-        "text": { "type": "string", "minLength": 1 },
-        "visibleIf": { "$ref": "#/$defs/expression" }
+        "type": {
+          "const": "info_text"
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1
+        },
+        "visibleIf": {
+          "$ref": "#/$defs/expression"
+        }
       }
     },
     "question": {
       "type": "object",
-      "required": ["key", "type", "label"],
+      "required": [
+        "key",
+        "type",
+        "label"
+      ],
       "properties": {
-        "key": { "$ref": "#/$defs/key" },
+        "key": {
+          "$ref": "#/$defs/key"
+        },
         "type": {
           "type": "string",
-          "not": { "const": "info_text" },
+          "not": {
+            "const": "info_text"
+          },
           "description": "Nombre de un tipo de pregunta del registro de piezas: short_text, long_text, number, date, yes_no, choice, catalog, table, file…"
         },
-        "label": { "type": "string", "minLength": 1 },
-        "required": { "type": "boolean" },
-        "visibleIf": { "$ref": "#/$defs/expression" },
-        "requiredIf": { "$ref": "#/$defs/expression" },
-        "personal": { "type": "boolean" },
-        "searchable": { "type": "boolean" },
-        "input": { "$ref": "#/$defs/inputUse" }
+        "label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "visibleIf": {
+          "$ref": "#/$defs/expression"
+        },
+        "requiredIf": {
+          "$ref": "#/$defs/expression"
+        },
+        "personal": {
+          "type": "boolean"
+        },
+        "searchable": {
+          "type": "boolean"
+        },
+        "input": {
+          "$ref": "#/$defs/inputUse"
+        }
       },
       "dependentSchemas": {
-        "searchable": { "properties": { "personal": { "const": true } }, "required": ["personal"] }
+        "searchable": {
+          "properties": {
+            "personal": {
+              "const": true
+            }
+          },
+          "required": [
+            "personal"
+          ]
+        }
       }
     },
     "expression": {
-      "oneOf": [
-        { "type": "object", "required": ["all"], "additionalProperties": false,
-          "properties": { "all": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/expression" } } } },
-        { "type": "object", "required": ["any"], "additionalProperties": false,
-          "properties": { "any": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/expression" } } } },
-        { "type": "object", "required": ["not"], "additionalProperties": false,
-          "properties": { "not": { "$ref": "#/$defs/expression" } } },
-        { "$ref": "#/$defs/comparison" }
-      ]
+      "description": "Expresión: { all }, { any }, { not } o una comparación. Se decide por su clave con if/then/else para que los errores apunten a lo que falta.",
+      "type": "object",
+      "if": {
+        "required": [
+          "all"
+        ]
+      },
+      "then": {
+        "type": "object",
+        "required": [
+          "all"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "all": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "$ref": "#/$defs/expression"
+            }
+          }
+        }
+      },
+      "else": {
+        "if": {
+          "required": [
+            "any"
+          ]
+        },
+        "then": {
+          "type": "object",
+          "required": [
+            "any"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "any": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/expression"
+              }
+            }
+          }
+        },
+        "else": {
+          "if": {
+            "required": [
+              "not"
+            ]
+          },
+          "then": {
+            "type": "object",
+            "required": [
+              "not"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "not": {
+                "$ref": "#/$defs/expression"
+              }
+            }
+          },
+          "else": {
+            "$ref": "#/$defs/comparison"
+          }
+        }
+      }
     },
     "comparison": {
       "type": "object",
-      "required": ["question", "op"],
+      "required": [
+        "question",
+        "op"
+      ],
       "additionalProperties": false,
       "properties": {
-        "question": { "$ref": "#/$defs/key" },
-        "op": { "enum": ["eq", "neq", "in", "contains", "empty", "gt", "gte", "lt", "lte"] },
-        "value": { "description": "Valor fijo, o referencia a otra respuesta con { \"question\": \"key\" }." }
+        "question": {
+          "$ref": "#/$defs/key"
+        },
+        "op": {
+          "enum": [
+            "eq",
+            "neq",
+            "in",
+            "contains",
+            "empty",
+            "gt",
+            "gte",
+            "lt",
+            "lte"
+          ]
+        },
+        "value": {
+          "description": "Valor fijo, o referencia a otra respuesta con { \"question\": \"key\" }."
+        }
       }
     },
     "rule": {
       "type": "object",
-      "required": ["requires", "message"],
+      "required": [
+        "requires",
+        "message"
+      ],
       "additionalProperties": false,
       "properties": {
-        "when": { "$ref": "#/$defs/expression" },
-        "requires": { "$ref": "#/$defs/expression" },
-        "message": { "type": "string", "minLength": 1 }
+        "when": {
+          "$ref": "#/$defs/expression"
+        },
+        "requires": {
+          "$ref": "#/$defs/expression"
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1
+        }
       }
     },
     "inputUse": {
       "type": "object",
-      "required": ["adapter"],
+      "required": [
+        "adapter"
+      ],
       "additionalProperties": false,
       "properties": {
-        "adapter": { "type": "string" },
-        "parameters": { "type": "object" }
+        "adapter": {
+          "type": "string"
+        },
+        "parameters": {
+          "type": "object"
+        }
       }
     },
     "output": {
       "type": "object",
-      "required": ["event", "adapter"],
+      "required": [
+        "event",
+        "adapter"
+      ],
       "additionalProperties": false,
       "properties": {
-        "event": { "type": "string" },
-        "adapter": { "type": "string" },
-        "when": { "$ref": "#/$defs/expression" },
-        "parameters": { "type": "object" }
+        "event": {
+          "type": "string"
+        },
+        "adapter": {
+          "type": "string"
+        },
+        "when": {
+          "$ref": "#/$defs/expression"
+        },
+        "parameters": {
+          "type": "object"
+        }
       }
     },
     "hook": {
       "type": "object",
-      "required": ["event", "hook"],
+      "required": [
+        "event",
+        "hook"
+      ],
       "additionalProperties": false,
       "properties": {
-        "event": { "type": "string" },
-        "hook": { "type": "string" },
-        "parameters": { "type": "object" },
-        "timeoutMs": { "type": "integer", "minimum": 1 }
+        "event": {
+          "type": "string"
+        },
+        "hook": {
+          "type": "string"
+        },
+        "parameters": {
+          "type": "object"
+        },
+        "timeoutMs": {
+          "type": "integer",
+          "minimum": 1
+        }
       }
     }
   }

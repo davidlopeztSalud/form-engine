@@ -10,6 +10,7 @@ Todos se ejecutan en las pruebas y se comprueba lo que escriben (`php/tests/Exam
 | `02-custom-question-type` | Añadir un tipo de pregunta propio de la aplicación (`email`) sin tocar el motor |
 | `03-configuration` | Cambiar los límites por defecto (archivos) sin tocar el código, y qué pasa con una configuración no válida |
 | `04-dependent-dropdowns` | Desplegables de catálogo que dependen unos de otros: el adaptador `catalog` de la aplicación (PHP), cuándo pedir las opciones y qué volver a pedir al cambiar una respuesta (TypeScript) |
+| `05-check-before-publishing` | Comprobar una definición escrita a mano antes de publicarla, y qué piezas usa (solo PHP: publicar es cosa del servidor) |
 
 ## Ejecutarlos
 

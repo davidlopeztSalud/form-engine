@@ -636,7 +636,8 @@ flowchart TD
 ### 1. Esquema formal de la definición (M-12)
 
 - La forma de la definición se describe con un **JSON Schema** (versión 2020-12), un fichero por versión del formato: `format-1.schema.json`, `format-2.schema.json`…, dentro del paquete del motor. Se aplica al resultado de leer el JSON5.
-- El esquema es la **única fuente** de la forma de la definición: los tipos de TypeScript se generan a partir de él, y el servidor valida con él (con una librería de JSON Schema para PHP). Así no pueden discrepar.
+- El esquema es la **única fuente** de la forma de la definición: los tipos de TypeScript se generan a partir de él, y el servidor valida con él con la librería `opis/json-schema` (M-35), que admite la versión 2020-12. El paquete de PHP lleva una copia en `php/resources`, y una prueba comprueba que es igual que la de `spec/schema`. Así no pueden discrepar.
+- El esquema decide entre texto informativo y pregunta, y entre las clases de expresión, con `if/then/else` (por su `type` y por su clave), para que cada error apunte a lo que de verdad falla.
 - El esquema se **compone con las piezas**: cada tipo de pregunta, regla, adaptador y hook registrado aporta el fragmento de esquema de sus propios parámetros. El esquema completo es el del formato más los de las piezas registradas.
 - Se usa en tres sitios: al publicar una versión, en el comando de validación (punto 7) y en el editor del administrador técnico, que con la referencia al esquema obtiene autocompletado y avisos mientras escribe.
 
@@ -699,6 +700,22 @@ El motor ofrece las funciones (`check`, comparación de versiones, inventario de
 | `probar {versión} {respuestas.json5}` | Ejecuta la validación y las condiciones sobre unas respuestas de ejemplo y muestra qué preguntas se ven y qué errores salen |
 | `diferencias {versión} {versión}` | Muestra qué preguntas, reglas, pasos y piezas cambian entre dos versiones |
 | `piezas` | Lista las piezas registradas, sus versiones y qué formularios las usan |
+
+**Comprobación al publicar (M-35).** `FormEngine::check(definición)` no necesita cargarla. Devuelve un `CheckResult` con un error `INVALID_DEFINITION` por cada fallo, con la ruta donde está (p. ej. `sections[1].elements[2].dependsOn[0]`) y un mensaje del catálogo común. Comprueba en tres pasos, cada uno solo si el anterior no tiene errores:
+
+1. **Lectura:** que sea JSON5 y de un formato admitido.
+2. **Esquema:** que cumpla `format-1.schema.json`. Los errores de la librería se traducen a mensajes en español («Falta «label».», «La propiedad «extra» no está admitida.»…).
+3. **Significado**, lo que el esquema no puede saber:
+   - claves repetidas (también entre las columnas de una tabla);
+   - tipos de pregunta, adaptadores (`catalog`, `input`, salidas) y hooks registrados;
+   - preguntas citadas en las condiciones, las reglas y `dependsOn` que existen;
+   - operadores compatibles con el tipo (`gt`, `gte`, `lt` y `lte` solo con números y fechas; `contains` solo con selección o catálogo múltiple);
+   - expresiones dentro de los límites de la configuración;
+   - valores de opción repetidos;
+   - columnas de tabla con `visibleIf`, `requiredIf` o `dependsOn`, que no admiten;
+   - dependencias en círculo.
+
+Si no hay errores, el resultado trae las **versiones de las piezas** que usa la definición, por clase de pieza (por ejemplo `{ question_type: { catalog: 1, date: 1 }, input: { catalog: 1 } }`), para que la aplicación las guarde con la versión publicada (M-14). Los eventos de los hooks se comprobarán cuando se construyan los hooks, y la comprobación de los circuitos, cuando se construyan los pasos. Los casos comunes están en `spec/check`.
 
 Además, la **vista previa**: quien define el formulario puede abrir una versión en preparación y rellenarla sin guardar, para ver cómo queda. Publicar sigue haciendo la misma comprobación que `validar`, así que una versión que no la pasa no se puede publicar.
 

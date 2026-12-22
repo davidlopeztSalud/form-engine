@@ -6,6 +6,7 @@ Todos los cambios relevantes de este paquete se anotan aquí. El formato sigue [
 
 ### Añadido
 
+- Comprobación al publicar (M-35): `FormEngine::check()` devuelve un `CheckResult` con los errores `INVALID_DEFINITION` (lectura, esquema con `opis/json-schema` y significado) y las versiones de las piezas que usa la definición. Casos comunes en `spec/check`, mensajes en el catálogo común y ejemplo 5. Dependencia nueva: `opis/json-schema` ^2.6.
 - Opciones de los desplegables de catálogo (M-34): `FormEngine::options()` con el adaptador de entrada `catalog`, filtradas por las respuestas de las que dependen y con caché dentro de la petición; al enviar, comprobación de que las opciones elegidas son válidas (`INVALID_OPTION`). `ArrayCatalogAdapter` en PHP; `canLoadOptions()` y `catalogDependents()` en TypeScript. Casos comunes en `spec/options` y ejemplo 4 (desplegables dependientes).
 - Documentación propia del motor: diseño (`docs/diseno.md`) y registro de decisiones (`docs/decisiones/registro.md`, M-xx), independientes de cualquier aplicación.
 - Documentación genérica: el diseño, el registro (M-29 y M-30), el README, el ADR-001 y `CLAUDE.md` usan ejemplos neutros y recogen el flujo de trabajo (Git Flow, Issues y ramas).
@@ -30,6 +31,7 @@ Todos los cambios relevantes de este paquete se anotan aquí. El formato sigue [
 
 ### Cambiado
 
+- El esquema del formato 1 usa `if/then/else` en lugar de `oneOf` (acepta lo mismo, con errores más precisos). `FormEngine::check()` devuelve un `CheckResult` en lugar de una lista.
 - Decisión M-33: los hooks se ejecutan mediante un decorador que aplica el motor a cada pieza registrada, en los momentos `before`, `after` y `error`, con eventos intermedios que declara cada pieza.
 - `QuestionType::validate()` recibe un `ValidationContext`, y `excelColumns()` pasa a `exportColumns()`. Mensajes de validación redactados para que valgan con cualquier número.
 - `spec/` solo usa ejemplos genéricos: definiciones `minimal`, `material-request` y `course-registration`, y casos de visibilidad y de expresiones sobre ellas. Las pruebas de PHP y TypeScript recorren todas las definiciones y todos los ficheros de casos.
