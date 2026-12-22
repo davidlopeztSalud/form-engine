@@ -6,6 +6,7 @@ Todos los cambios relevantes de este paquete se anotan aquí. El formato sigue [
 
 ### Añadido
 
+- Opciones de los desplegables de catálogo (M-34): `FormEngine::options()` con el adaptador de entrada `catalog`, filtradas por las respuestas de las que dependen y con caché dentro de la petición; al enviar, comprobación de que las opciones elegidas son válidas (`INVALID_OPTION`). `ArrayCatalogAdapter` en PHP; `canLoadOptions()` y `catalogDependents()` en TypeScript. Casos comunes en `spec/options` y ejemplo 4 (desplegables dependientes).
 - Documentación propia del motor: diseño (`docs/diseno.md`) y registro de decisiones (`docs/decisiones/registro.md`, M-xx), independientes de cualquier aplicación.
 - Documentación genérica: el diseño, el registro (M-29 y M-30), el README, el ADR-001 y `CLAUDE.md` usan ejemplos neutros y recogen el flujo de trabajo (Git Flow, Issues y ramas).
 - Evaluador del lenguaje de expresiones en PHP (`ExpressionEvaluator`) y TypeScript (`evaluate`), con límites de anidamiento y comparaciones tomados de la configuración, y 31 casos de conformidad comunes en `spec/`.

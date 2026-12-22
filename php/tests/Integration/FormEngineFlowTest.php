@@ -10,6 +10,7 @@ use Hugf\FormEngine\Exceptions\NotImplementedException;
 use Hugf\FormEngine\Exceptions\UnknownPieceException;
 use Hugf\FormEngine\FormEngine;
 use Hugf\FormEngine\Registry\PieceRegistry;
+use Hugf\FormEngine\Support\ArrayCatalogAdapter;
 use Hugf\FormEngine\Support\MemoryActivityLog;
 use Hugf\FormEngine\Support\SimpleContext;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -110,6 +111,29 @@ final class FormEngineFlowTest extends TestCase
         $engine->validate(['a' => 'x']);
     }
 
+    /** Adaptadores de entrada (M-04, M-11, M-34): desplegables dependientes y comprobación al enviar. */
+    #[Test]
+    public function los_desplegables_de_catalogo_se_alimentan_del_adaptador_de_la_aplicacion(): void
+    {
+        $suite = json5_decode((string) file_get_contents(self::SPEC . 'options/material-request-options.json5'), true);
+        $registry = PieceRegistry::withBuiltins();
+        $registry->register(new ArrayCatalogAdapter($suite['catalogs']));
+        $engine = new FormEngine(EngineConfig::defaults(), $registry, new MemoryActivityLog());
+        $engine->load((string) file_get_contents(self::SPEC . 'definitions/material-request.json5'), new SimpleContext(userId: 1));
+        $answers = ['center' => 2, 'requestType' => 'PURCHASE', 'quantity' => 1, 'reason' => 'Reposición'];
+
+        $departments = array_map(static fn ($o) => $o->value, $engine->options('department', $answers));
+        $answers['department'] = $departments[1];
+        $items = array_map(static fn ($o) => $o->value, $engine->options('item', $answers));
+        $answers['item'] = $items[0];
+
+        self::assertSame([5, 6], $departments);
+        self::assertSame(['H-3'], $items);
+        self::assertSame([], $engine->validate($answers));
+        $answers['center'] = 1;
+        self::assertSame(['department'], array_map(static fn ($e) => $e->path, $engine->validate($answers)), 'El artículo sigue siendo del departamento elegido; el departamento ya no es del centro.');
+    }
+
     /** Configuración (M-21): los límites por defecto de los archivos salen de la configuración. */
     #[Test]
     public function los_limites_de_los_archivos_salen_de_la_configuracion(): void
@@ -139,7 +163,6 @@ final class FormEngineFlowTest extends TestCase
     {
         $this->engine->load((string) file_get_contents(self::SPEC . 'definitions/minimal.json5'), new SimpleContext());
         $pending = [
-            'options' => fn () => $this->engine->options('name', []),
             'check' => fn () => $this->engine->check('{ format: 1 }'),
             'dispatch' => fn () => $this->engine->dispatch('submission.submit', new SimpleContext()),
         ];

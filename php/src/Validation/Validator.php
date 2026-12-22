@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace Hugf\FormEngine\Validation;
 
 use Hugf\FormEngine\Config\EngineConfig;
+use Hugf\FormEngine\Contracts\EngineContext;
+use Hugf\FormEngine\Input\CatalogOption;
+use Hugf\FormEngine\Input\InputManager;
 use Hugf\FormEngine\Definition\FormDefinition;
 use Hugf\FormEngine\Expressions\ExpressionEvaluator;
 use Hugf\FormEngine\Logic\DependencyGraph;
@@ -24,6 +27,9 @@ use Hugf\FormEngine\Registry\PieceRegistry;
  *    mensaje de la regla, en la primera pregunta que cita `requires`.
  *
  * Al guardar un borrador solo se aplica el punto 2 sin las obligatorias.
+ *
+ * Si se le da el gestor de entradas y el contexto, al enviar comprueba también
+ * con el adaptador `catalog` que las opciones de catálogo elegidas son válidas.
  */
 final class Validator
 {
@@ -33,6 +39,7 @@ final class Validator
         private readonly EngineConfig $config,
         private readonly PieceRegistry $registry,
         private readonly ExpressionEvaluator $expressions,
+        private readonly ?InputManager $inputs = null,
     ) {
         $this->visibility = new VisibilityEvaluator($expressions);
     }
@@ -40,12 +47,25 @@ final class Validator
     /**
      * @param array<string, mixed> $answers
      * @param bool $submitting true al enviar; false al guardar un borrador
+     * @param EngineContext|null $engineContext Contexto para el adaptador `catalog`; sin él no se comprueban las opciones
      * @return list<ValidationError> Errores en el orden de la definición y después los de las reglas
      */
-    public function validate(FormDefinition $definition, array $answers, bool $submitting = true): array
+    public function validate(FormDefinition $definition, array $answers, bool $submitting = true, ?EngineContext $engineContext = null): array
     {
         $evaluation = $this->visibility->evaluate($definition, $answers);
-        $context = new ValidationContext($this->config, $this->registry, $submitting);
+        $catalogOptions = null;
+        if ($this->inputs !== null && $engineContext !== null) {
+            $inputs = $this->inputs;
+            $catalogOptions = static function (array $question, string $path, array $values) use ($inputs, $definition, $evaluation, $engineContext): ?array {
+                if ($path !== ($question['key'] ?? null)) {
+                    return null;
+                }
+                $options = $inputs->catalogOptions($definition, $question, $evaluation->effectiveAnswers, $engineContext, $values);
+
+                return array_map(static fn (CatalogOption $option): string|int => $option->value, $options);
+            };
+        }
+        $context = new ValidationContext($this->config, $this->registry, $submitting, $catalogOptions);
 
         $errors = [];
         foreach ($definition->questions() as $question) {

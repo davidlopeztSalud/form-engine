@@ -5,11 +5,12 @@
 import { run as validateSubmission } from '../../examples/ts/01-validate-submission.js';
 import { run as customQuestionType } from '../../examples/ts/02-custom-question-type.js';
 import { run as configuration } from '../../examples/ts/03-configuration.js';
+import { run as dependentDropdowns } from '../../examples/ts/04-dependent-dropdowns.js';
 import { readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const tested = ['01-validate-submission.ts', '02-custom-question-type.ts', '03-configuration.ts'];
+const tested = ['01-validate-submission.ts', '02-custom-question-type.ts', '03-configuration.ts', '04-dependent-dropdowns.ts'];
 
 describe('ejemplos de uso', () => {
   it('01: validar un envío como borrador y al enviarlo', () => {
@@ -36,5 +37,15 @@ describe('ejemplos de uso', () => {
 
   it('03: configuración de los límites de los archivos', () => {
     expect(configuration()).toEqual(['[INVALID_ATTACHMENT] report: El número máximo de archivos es 1.']);
+  });
+
+  it('04: desplegables dependientes', () => {
+    expect(dependentDropdowns()).toEqual([
+      'item: todavía no (falta una respuesta de la que depende)',
+      'department: Compras, Almacén',
+      'item: Proyector',
+      'Al cambiar el centro hay que volver a pedir: department, item',
+      'department: Mantenimiento',
+    ]);
   });
 });

@@ -1,0 +1,100 @@
+// Casos de conformidad de las opciones de los desplegables de catálogo, sobre la definición
+// de ejemplo spec/definitions/material-request.json5 (centro → departamento → artículo).
+//
+// - `catalogs`: los catálogos de ejemplo, para un adaptador `catalog` en memoria. Cada opción
+//   lleva en `links` los valores de otros catálogos con los que está vinculada.
+// - `options`: lo que debe devolver options() (servidor).
+// - `validation`: errores al validar con el adaptador (solo servidor: la pantalla no llama a
+//   adaptadores).
+// - `dependents`: qué desplegables hay que volver a pedir cuando cambia una respuesta
+//   (pantalla).
+{
+  description: 'Opciones de los desplegables dependientes de la solicitud de material.',
+  definitionFile: 'material-request.json5',
+  catalogs: {
+    CENTERS: [
+      { value: 1, label: 'Centro norte' },
+      { value: 2, label: 'Centro sur' },
+    ],
+    DEPARTMENTS: [
+      { value: 4, label: 'Compras', links: { CENTERS: [1] } },
+      { value: 5, label: 'Almacén', links: { CENTERS: [1, 2] } },
+      { value: 6, label: 'Mantenimiento', links: { CENTERS: [2] } },
+    ],
+    ITEMS: [
+      { value: 'P-200', label: 'Proyector', links: { DEPARTMENTS: [4, 5] } },
+      { value: 'S-10', label: 'Silla', links: { DEPARTMENTS: [5] } },
+      { value: 'H-3', label: 'Taladro', links: { DEPARTMENTS: [6] } },
+    ],
+  },
+  options: [
+    {
+      name: 'sin dependencias: todas las opciones del catálogo',
+      question: 'center', answers: {},
+      expected: [{ value: 1, label: 'Centro norte' }, { value: 2, label: 'Centro sur' }],
+    },
+    {
+      name: 'los departamentos del centro norte',
+      question: 'department', answers: { center: 1 },
+      expected: [{ value: 4, label: 'Compras' }, { value: 5, label: 'Almacén' }],
+    },
+    {
+      name: 'los departamentos del centro sur',
+      question: 'department', answers: { center: 2 },
+      expected: [{ value: 5, label: 'Almacén' }, { value: 6, label: 'Mantenimiento' }],
+    },
+    {
+      name: 'los artículos del almacén',
+      question: 'item', answers: { center: 1, department: 5 },
+      expected: [{ value: 'P-200', label: 'Proyector' }, { value: 'S-10', label: 'Silla' }],
+    },
+    {
+      name: 'sin departamento no hay artículos, y no se consulta el adaptador',
+      question: 'item', answers: { center: 1 },
+      expected: [], adapterCalls: 0,
+    },
+  ],
+  validation: {
+    base: { center: 1, department: 4, item: 'P-200', requestType: 'PURCHASE', quantity: 2, reason: 'Reposición' },
+    cases: [
+      { name: 'opciones válidas y compatibles', answers: {}, errors: [] },
+      {
+        name: 'un departamento de otro centro y un artículo de otro departamento',
+        answers: { department: 6 },
+        errors: [
+          { code: 'INVALID_OPTION', path: 'department', message: 'La opción elegida no es válida.', parameters: { option: 6 } },
+          { code: 'INVALID_OPTION', path: 'item', message: 'La opción elegida no es válida.', parameters: { option: 'P-200' } },
+        ],
+      },
+      {
+        name: 'un centro que no existe',
+        answers: { center: 9 },
+        errors: [
+          { code: 'INVALID_OPTION', path: 'center', message: 'La opción elegida no es válida.', parameters: { option: 9 } },
+          { code: 'INVALID_OPTION', path: 'department', message: 'La opción elegida no es válida.', parameters: { option: 4 } },
+        ],
+      },
+      {
+        name: 'un artículo que no es del departamento elegido',
+        answers: { item: 'S-10' },
+        errors: [
+          { code: 'INVALID_OPTION', path: 'item', message: 'La opción elegida no es válida.', parameters: { option: 'S-10' } },
+        ],
+      },
+      {
+        name: 'el identificador 4 y el texto «4» son distintos',
+        answers: { department: '4' },
+        errors: [
+          { code: 'INVALID_OPTION', path: 'department', message: 'La opción elegida no es válida.', parameters: { option: '4' } },
+          { code: 'INVALID_OPTION', path: 'item', message: 'La opción elegida no es válida.', parameters: { option: 'P-200' } },
+        ],
+      },
+      { name: 'un borrador no comprueba las opciones', submitting: false, answers: { center: 9, item: 'H-3' }, errors: [] },
+    ],
+  },
+  dependents: [
+    { name: 'al cambiar el centro hay que volver a pedir el departamento y el artículo', changed: 'center', expected: ['department', 'item'] },
+    { name: 'al cambiar el departamento, solo el artículo', changed: 'department', expected: ['item'] },
+    { name: 'una pregunta de la que no depende ningún desplegable', changed: 'quantity', expected: [] },
+  ],
+}
