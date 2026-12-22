@@ -39,6 +39,13 @@ final class ExamplesTest extends TestCase
             'Error al enviar: [INVALID_OPTION] item: La opción elegida no es válida.',
             'Consultas al adaptador: DEPARTMENTS vinculadas a 1; ITEMS vinculadas a 4; CENTERS',
         ]];
+        yield 'comprobar antes de publicar' => ['05-check-before-publishing.php', [
+            'No se puede publicar:',
+            '  sections[0].elements[1].key: La clave «title» está repetida.',
+            '  sections[0].elements[2].visibleIf.question: La pregunta «priority» no existe.',
+            '  sections[0].elements[3].requiredIf.op: El operador «gt» no se puede usar con una pregunta de tipo «short_text».',
+            'Se puede publicar. Piezas: {"input":{"catalog":1},"question_type":{"catalog":1,"choice":1,"date":1,"long_text":1,"number":1,"yes_no":1}}',
+        ]];
         yield 'configuración' => ['03-configuration.php', [
             '[INVALID_ATTACHMENT] report: El número máximo de archivos es 1.',
             'Configuración rechazada: Parámetro de configuración «max_expression_depth» no válido: debe ser un número entero mayor que cero',
