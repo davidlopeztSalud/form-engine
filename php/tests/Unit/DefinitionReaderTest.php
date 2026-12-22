@@ -58,6 +58,7 @@ final class DefinitionReaderTest extends TestCase
         yield 'definición mínima' => ['minimal.json5', 1, 1, 0];
         yield 'solicitud de material' => ['material-request.json5', 4, 10, 1];
         yield 'inscripción a un curso' => ['course-registration.json5', 2, 7, 1];
+        yield 'todos los tipos de pregunta' => ['question-types.json5', 3, 10, 0];
     }
 
     #[Test]

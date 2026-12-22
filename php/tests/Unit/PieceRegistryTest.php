@@ -8,6 +8,7 @@ use Hugf\FormEngine\Contracts\QuestionType;
 use Hugf\FormEngine\Exceptions\DuplicatePieceException;
 use Hugf\FormEngine\Exceptions\UnknownPieceException;
 use Hugf\FormEngine\Registry\PieceRegistry;
+use Hugf\FormEngine\Validation\ValidationContext;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
@@ -38,6 +39,18 @@ final class PieceRegistryTest extends TestCase
     }
 
     #[Test]
+    public function el_registro_con_los_tipos_incluidos_trae_los_nueve(): void
+    {
+        $inventory = PieceRegistry::withBuiltins()->inventory()['question_type'];
+        ksort($inventory);
+
+        self::assertSame([
+            'catalog' => [1], 'choice' => [1], 'date' => [1], 'file' => [1], 'long_text' => [1],
+            'number' => [1], 'short_text' => [1], 'table' => [1], 'yes_no' => [1],
+        ], $inventory);
+    }
+
+    #[Test]
     public function avisa_si_la_pieza_no_existe(): void
     {
         $this->expectException(UnknownPieceException::class);
@@ -55,8 +68,8 @@ final class FakeQuestionType implements QuestionType
     public function name(): string { return $this->name; }
     public function version(): int { return $this->version; }
     public function schema(): array { return []; }
-    public function validate(mixed $value, array $question, string $path): array { return []; }
+    public function validate(mixed $value, array $question, string $path, ValidationContext $context): array { return []; }
     public function normalize(mixed $value, array $question): mixed { return $value; }
-    public function excelColumns(array $question): array { return []; }
+    public function exportColumns(array $question): array { return []; }
     public function hasStatistics(array $question): bool { return false; }
 }

@@ -13,7 +13,7 @@ interface EngineContext
     /** Identificador del usuario que actúa, o null si no aplica. */
     public function userId(): int|string|null;
 
-    /** Identificador de la solicitud, o null si aún no existe. */
+    /** Identificador del envío, o null si aún no existe. */
     public function submissionId(): int|string|null;
 
     /** @return array<string, mixed> Respuestas actuales */

@@ -1,0 +1,16 @@
+{
+  "required": "Este campo es obligatorio.",
+  "invalid_type": "El valor no tiene el formato esperado.",
+  "date": "Indique una fecha válida (aaaa-mm-dd).",
+  "decimals": "El número máximo de decimales es {decimals}.",
+  "max_length": "El número máximo de caracteres es {max}.",
+  "min": "Debe ser como mínimo {min}.",
+  "max": "Debe ser como máximo {max}.",
+  "invalid_option": "La opción elegida no es válida.",
+  "duplicate_option": "No se puede elegir dos veces la misma opción.",
+  "min_rows": "El número mínimo de filas es {minRows}.",
+  "max_rows": "El número máximo de filas es {maxRows}.",
+  "max_files": "El número máximo de archivos es {maxFiles}.",
+  "file_size": "Cada archivo puede ocupar como máximo {maxMb} MB.",
+  "file_type": "Este tipo de archivo no está admitido."
+}

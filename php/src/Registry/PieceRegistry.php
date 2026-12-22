@@ -12,6 +12,7 @@ use Hugf\FormEngine\Contracts\QuestionType;
 use Hugf\FormEngine\Contracts\Rule;
 use Hugf\FormEngine\Exceptions\DuplicatePieceException;
 use Hugf\FormEngine\Exceptions\UnknownPieceException;
+use Hugf\FormEngine\QuestionTypes\BuiltinQuestionTypes;
 
 /**
  * Registro de piezas: el motor solo usa lo que está dado de alta aquí. Cada
@@ -30,6 +31,20 @@ final class PieceRegistry
         OutputAdapter::class => 'output',
         Hook::class => 'hook',
     ];
+
+    /**
+     * Registro con los tipos de pregunta que trae el motor ya dados de alta.
+     * La aplicación añade después sus propias piezas.
+     */
+    public static function withBuiltins(): self
+    {
+        $registry = new self();
+        foreach (BuiltinQuestionTypes::all() as $type) {
+            $registry->register($type);
+        }
+
+        return $registry;
+    }
 
     public function register(Piece $piece): void
     {
