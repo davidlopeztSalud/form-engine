@@ -1,0 +1,64 @@
+// Casos de conformidad de la validación sobre la definición de ejemplo
+// spec/definitions/material-request.json5: obligatorias, requiredIf, secciones
+// ocultas y reglas entre preguntas.
+{
+  description: 'Validación de la solicitud de material.',
+  definitionFile: 'material-request.json5',
+  base: { center: 1, department: 4, item: 'P-200', requestType: 'PURCHASE', quantity: 2, reason: 'Reposición' },
+  cases: [
+    {
+      name: 'una compra completa no da errores',
+      answers: {},
+      errors: [],
+    },
+    {
+      name: 'al enviar sin nada faltan las obligatorias visibles; la sección del préstamo no se ve',
+      withoutBase: true,
+      answers: {},
+      errors: [
+        { code: 'REQUIRED', path: 'center', message: 'Este campo es obligatorio.', parameters: {} },
+        { code: 'REQUIRED', path: 'department', message: 'Este campo es obligatorio.', parameters: {} },
+        { code: 'REQUIRED', path: 'item', message: 'Este campo es obligatorio.', parameters: {} },
+        { code: 'REQUIRED', path: 'requestType', message: 'Este campo es obligatorio.', parameters: {} },
+        { code: 'REQUIRED', path: 'quantity', message: 'Este campo es obligatorio.', parameters: {} },
+        { code: 'REQUIRED', path: 'reason', message: 'Este campo es obligatorio.', parameters: {} },
+      ],
+    },
+    {
+      name: 'un préstamo pide las fechas de su sección',
+      answers: { requestType: 'LOAN' },
+      errors: [
+        { code: 'REQUIRED', path: 'startDate', message: 'Este campo es obligatorio.', parameters: {} },
+        { code: 'REQUIRED', path: 'endDate', message: 'Este campo es obligatorio.', parameters: {} },
+      ],
+    },
+    {
+      name: 'regla: la devolución no puede ser anterior al inicio',
+      answers: { requestType: 'LOAN', startDate: '2027-03-10', endDate: '2027-03-01' },
+      errors: [
+        { code: 'RULE', path: 'endDate', message: 'La fecha de devolución no puede ser anterior a la de inicio.', parameters: { rule: 0 } },
+      ],
+    },
+    {
+      name: 'en una compra las fechas guardadas están ocultas: no se validan ni cuentan para la regla',
+      answers: { requestType: 'PURCHASE', startDate: '2027-03-10', endDate: 'mañana' },
+      errors: [],
+    },
+    {
+      name: 'requiredIf: si es urgente, el motivo de la urgencia es obligatorio',
+      answers: { urgent: true },
+      errors: [{ code: 'REQUIRED', path: 'urgencyReason', message: 'Este campo es obligatorio.', parameters: {} }],
+    },
+    {
+      name: 'un borrador no comprueba las reglas',
+      submitting: false,
+      answers: { requestType: 'LOAN', startDate: '2027-03-10', endDate: '2027-03-01' },
+      errors: [],
+    },
+    {
+      name: 'la cantidad tiene un mínimo',
+      answers: { quantity: 0 },
+      errors: [{ code: 'OUT_OF_RANGE', path: 'quantity', message: 'Debe ser como mínimo 1.', parameters: { min: 1 } }],
+    },
+  ],
+}

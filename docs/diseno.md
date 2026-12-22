@@ -206,7 +206,7 @@ classDiagram
         <<interface>>
         +validate(value, question)
         +normalize(value)
-        +excelColumns(question)
+        +exportColumns(question)
         +statistics(question)
     }
     class Rule {
@@ -390,7 +390,7 @@ classDiagram
         +InputConfig input
         +validate(value) ValidationError
         +normalize(value)
-        +excelColumns()
+        +exportColumns()
         +statistics()
     }
     class ShortTextQuestion {
@@ -494,6 +494,27 @@ classDiagram
 Todo va en inglés, como el código: las clases, los métodos y los atributos, que son las claves de la definición (M-25). `CompositeExpression.mode` es `all` o `any`, y `Comparison.value` es un valor fijo u otra pregunta.
 
 Añadir un tipo de pregunta nuevo es añadir una subclase de `Question` (y su componente de pantalla) y darla de alta en el registro de piezas; las demás clases no cambian.
+
+**Validación (M-05, M-17, M-31).** El validador (`Validator` en PHP, `validateForm` en TypeScript) aplica las mismas reglas en el servidor y en la pantalla, y las dos partes pasan los mismos casos de `spec/validation`:
+
+1. Calcula qué preguntas se ven y cuáles son obligatorias. Las ocultas no se validan y cuentan como vacías.
+2. Recorre las preguntas visibles en el orden de la definición. Una respuesta vacía (no existe, `null`, texto vacío o lista vacía) solo da error `REQUIRED` si la pregunta es obligatoria y se está enviando. Una respuesta con valor se comprueba con su tipo de pregunta.
+3. Al enviar, comprueba las reglas en su orden: si se cumple `when` (o no lo hay) y no se cumple `requires`, da un error `RULE` con el `message` de la regla, en la primera pregunta que cita `requires`, y con el parámetro `rule` (su posición).
+
+Al **guardar un borrador** solo se aplica el punto 2, sin exigir las obligatorias: se comprueba el tipo de lo que hay. Los errores salen en el orden de la definición y después los de las reglas.
+
+| Tipo | Respuesta | Comprobaciones (código de error) |
+|------|-----------|----------------------------------|
+| `short_text`, `long_text` | Texto | `maxLength` en caracteres, no en bytes (`LENGTH`) |
+| `number` | Número, nunca texto | `decimals` (`INVALID_TYPE`), `min` y `max` (`OUT_OF_RANGE`) |
+| `date` | Texto `aaaa-mm-dd` | Fecha de calendario válida (`INVALID_TYPE`) |
+| `yes_no` | `true` o `false` | — |
+| `choice` | Un valor, o una lista con `multiple` | Que sea una de sus `options` y sin repetir (`INVALID_OPTION`) |
+| `catalog` | Identificador (texto o entero), o lista | Sin repetir (`INVALID_OPTION`). Que exista y esté vinculada lo comprueba el adaptador del catálogo |
+| `table` | Lista de filas | `minRows` y `maxRows` (`OUT_OF_RANGE`); cada celda con el tipo de su columna, ruta `clave[fila].columna` desde 0 |
+| `file` | Lista de `{ name, size, type }` | `maxFiles`, `maxMb` y `types`, o los de la configuración (`INVALID_ATTACHMENT`, ruta `clave[n]`) |
+
+Una respuesta con una forma que no corresponde al tipo da `INVALID_TYPE`. Los mensajes salen de un catálogo común en español (`spec/messages/es.json`), con marcadores `{parametro}` que se sustituyen por los parámetros del error; las dos partes comprueban que su catálogo es igual al común. Un tipo de pregunta propio puede usar sus propios códigos y mensajes (ver `examples/`).
 
 **Puntos de extensión y hooks (M-08, M-10).** Los hooks no se limitan a unos pocos momentos del envío: **cada componente del motor emite un evento antes y otro después de cada operación**, y en cualquiera de ellos se puede enganchar un hook. Así se puede añadir comportamiento al validar, al filtrar las opciones de un desplegable, al calcular un valor o al leer una definición, sin tocar el motor.
 
@@ -656,7 +677,10 @@ Además, la **vista previa**: quien define el formulario puede abrir una versió
 - **Unitarias** de cada pieza: cada tipo de pregunta, regla, operador y componente interno.
 - **De conformidad del lenguaje de expresiones:** los casos de `expression-cases.json` (punto 2), en servidor y en pantalla.
 - **De contrato:** clases de prueba base (`InputAdapterContractTest`, `OutputAdapterContractTest`, `HookContractTest`) que cualquier adaptador o hook nuevo debe pasar: que respeta la interfaz, que no escribe fuera de su transacción, que una salida repetida no duplica nada y que no deja datos personales en el registro de actividad.
-- **Con definiciones de ejemplo:** las definiciones genéricas de `spec/definitions`, con respuestas de ejemplo y los resultados esperados (preguntas visibles, obligatorias, errores y huella). Las pruebas recorren todos los ficheros de `spec/`: un ejemplo nuevo queda probado con solo añadirlo. Ninguna versión nueva del motor puede cambiar esos resultados; si cambia uno, es que se ha roto la compatibilidad (punto 3).
+- **Con definiciones de ejemplo:** las definiciones genéricas de `spec/definitions`, con respuestas de ejemplo y los resultados esperados (preguntas visibles, obligatorias, errores y huella). Las pruebas recorren todos los ficheros de `spec/`: un ejemplo nuevo queda probado con solo añadirlo.
+- **De integración** (`php/tests/Integration`, `ts/tests/integration.test.ts`): el motor entero a través de su API pública, como lo usa una aplicación, con cada definición de ejemplo.
+- **De los ejemplos de uso** (`examples/`): cada ejemplo se ejecuta en las pruebas y se comprueba lo que escribe, así que un ejemplo nunca se queda desfasado (M-32).
+- **Mapa de pruebas** (`docs/pruebas.md`): para cada parte de este diseño, qué pruebas la comprueban y qué falta por construir. Ninguna versión nueva del motor puede cambiar esos resultados; si cambia uno, es que se ha roto la compatibilidad (punto 3).
 - **De arquitectura:** el paquete del motor no puede usar ninguna clase de la aplicación, y la aplicación solo puede usar del motor `FormEngine` y las interfaces de sus puertos.
 - Los adaptadores y hooks de cada aplicación se prueban en esa aplicación, contra su base de datos real, usando las pruebas de contrato del motor.
 

@@ -1,0 +1,53 @@
+// Muestra de todos los tipos de pregunta que trae el motor, con sus parámetros.
+// Es una definición de ejemplo genérica: un pedido con sus líneas y sus archivos.
+// Esta definición y sus resultados esperados no pueden cambiar entre versiones del motor.
+{
+  format: 1,
+  sections: [
+    {
+      title: 'Datos generales',
+      elements: [
+        { key: 'title', type: 'short_text', label: 'Título', required: true, maxLength: 20 },
+        { key: 'description', type: 'long_text', label: 'Descripción', maxLength: 200 },
+        { key: 'deliveryDate', type: 'date', label: 'Fecha de entrega', required: true },
+        { key: 'budget', type: 'number', label: 'Presupuesto', min: 0, max: 10000, decimals: 2 },
+        { key: 'approved', type: 'yes_no', label: 'Aprobado por el responsable' },
+      ],
+    },
+    {
+      title: 'Opciones',
+      elements: [
+        // Selección única, como botones de opción.
+        { key: 'priority', type: 'choice', label: 'Prioridad', display: 'buttons',
+          options: [
+            { value: 'LOW', label: 'Baja' },
+            { value: 'NORMAL', label: 'Normal' },
+            { value: 'HIGH', label: 'Alta' },
+          ] },
+        // Selección múltiple, como casillas.
+        { key: 'channels', type: 'choice', multiple: true, display: 'checkboxes', label: 'Avisar por',
+          options: [
+            { value: 'EMAIL', label: 'Correo' },
+            { value: 'PHONE', label: 'Teléfono' },
+          ] },
+        // Opciones de un catálogo de la aplicación; varias a la vez.
+        { key: 'tags', type: 'catalog', catalog: 'TAGS', multiple: true, label: 'Etiquetas' },
+      ],
+    },
+    {
+      title: 'Líneas y archivos',
+      elements: [
+        // Tabla: cada fila tiene una respuesta por columna.
+        { key: 'lines', type: 'table', label: 'Líneas del pedido', required: true, minRows: 2, maxRows: 3,
+          columns: [
+            { key: 'item', type: 'short_text', label: 'Artículo', required: true, maxLength: 30 },
+            { key: 'quantity', type: 'number', label: 'Cantidad', required: true, min: 1, max: 99, decimals: 0 },
+            { key: 'notes', type: 'long_text', label: 'Notas' },
+          ] },
+        // Archivos con límites propios; sin ellos se usarían los de la configuración.
+        { key: 'quote', type: 'file', label: 'Presupuesto del proveedor', maxFiles: 2, maxMb: 1,
+          types: ['application/pdf'] },
+      ],
+    },
+  ],
+}

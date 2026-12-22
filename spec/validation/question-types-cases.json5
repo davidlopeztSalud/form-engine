@@ -1,0 +1,207 @@
+// Casos de conformidad de la validación de cada tipo de pregunta, sobre la definición
+// de ejemplo spec/definitions/question-types.json5. PHP y TypeScript deben dar
+// exactamente estos errores (código, ruta, mensaje y parámetros) y en este orden.
+// `submitting: false` es guardar un borrador: no se exigen obligatorias ni reglas.
+{
+  description: 'Validación de todos los tipos de pregunta.',
+  definitionFile: 'question-types.json5',
+  // Respuestas correctas que cada caso completa o cambia con las suyas.
+  base: {
+    title: 'Pedido de prueba',
+    deliveryDate: '2027-01-15',
+    lines: [{ item: 'Folios', quantity: 5 }, { item: 'Sobres', quantity: 2, notes: 'Tamaño A4' }],
+  },
+  cases: [
+    {
+      name: 'una respuesta completa y correcta no da errores',
+      answers: {
+        description: 'Material para la oficina.', budget: 1250.5, approved: true, priority: 'HIGH',
+        channels: ['EMAIL', 'PHONE'], tags: [3, 'urgent'],
+        quote: [{ name: 'oferta.pdf', size: 524288, type: 'application/pdf' }],
+      },
+      errors: [],
+    },
+    {
+      name: 'al enviar sin nada faltan las obligatorias',
+      withoutBase: true,
+      answers: {},
+      errors: [
+        { code: 'REQUIRED', path: 'title', message: 'Este campo es obligatorio.', parameters: {} },
+        { code: 'REQUIRED', path: 'deliveryDate', message: 'Este campo es obligatorio.', parameters: {} },
+        { code: 'REQUIRED', path: 'lines', message: 'Este campo es obligatorio.', parameters: {} },
+      ],
+    },
+    {
+      name: 'un borrador sin nada no da errores',
+      withoutBase: true, submitting: false,
+      answers: {},
+      errors: [],
+    },
+    {
+      name: 'un borrador sigue comprobando los tipos de lo que hay',
+      withoutBase: true, submitting: false,
+      answers: { title: 12, deliveryDate: '2027-02-30' },
+      errors: [
+        { code: 'INVALID_TYPE', path: 'title', message: 'El valor no tiene el formato esperado.', parameters: {} },
+        { code: 'INVALID_TYPE', path: 'deliveryDate', message: 'Indique una fecha válida (aaaa-mm-dd).', parameters: {} },
+      ],
+    },
+    {
+      name: 'texto: más largo que maxLength',
+      answers: { title: 'Un título demasiado largo' },
+      errors: [{ code: 'LENGTH', path: 'title', message: 'El número máximo de caracteres es 20.', parameters: { max: 20 } }],
+    },
+    {
+      name: 'texto: la longitud se cuenta en caracteres, no en bytes',
+      answers: { title: 'áéíóúñÁÉÍÓÚÑáéíóúñÁÉ' },
+      errors: [],
+    },
+    {
+      name: 'número: por debajo del mínimo',
+      answers: { budget: -1 },
+      errors: [{ code: 'OUT_OF_RANGE', path: 'budget', message: 'Debe ser como mínimo 0.', parameters: { min: 0 } }],
+    },
+    {
+      name: 'número: por encima del máximo',
+      answers: { budget: 10000.5 },
+      errors: [{ code: 'OUT_OF_RANGE', path: 'budget', message: 'Debe ser como máximo 10000.', parameters: { max: 10000 } }],
+    },
+    {
+      name: 'número: más decimales de los permitidos',
+      answers: { budget: 12.345 },
+      errors: [{ code: 'INVALID_TYPE', path: 'budget', message: 'El número máximo de decimales es 2.', parameters: { decimals: 2 } }],
+    },
+    {
+      name: 'número: 0.1 tiene un decimal y 1.0 ninguno',
+      answers: { budget: 0.1, lines: [{ item: 'Folios', quantity: 1.0 }, { item: 'Sobres', quantity: 2 }] },
+      errors: [],
+    },
+    {
+      name: 'número: un número escrito como texto no es un número',
+      answers: { budget: '100' },
+      errors: [{ code: 'INVALID_TYPE', path: 'budget', message: 'El valor no tiene el formato esperado.', parameters: {} }],
+    },
+    {
+      name: 'fecha: otro formato no vale',
+      answers: { deliveryDate: '15/01/2027' },
+      errors: [{ code: 'INVALID_TYPE', path: 'deliveryDate', message: 'Indique una fecha válida (aaaa-mm-dd).', parameters: {} }],
+    },
+    {
+      name: 'fecha: 29 de febrero solo en año bisiesto',
+      answers: { deliveryDate: '2027-02-29' },
+      errors: [{ code: 'INVALID_TYPE', path: 'deliveryDate', message: 'Indique una fecha válida (aaaa-mm-dd).', parameters: {} }],
+    },
+    {
+      name: 'fecha: 29 de febrero de un año bisiesto es válida',
+      answers: { deliveryDate: '2028-02-29' },
+      errors: [],
+    },
+    {
+      name: 'sí o no: solo true o false',
+      answers: { approved: 'sí' },
+      errors: [{ code: 'INVALID_TYPE', path: 'approved', message: 'El valor no tiene el formato esperado.', parameters: {} }],
+    },
+    {
+      name: 'selección única: una opción que no existe',
+      answers: { priority: 'URGENT' },
+      errors: [{ code: 'INVALID_OPTION', path: 'priority', message: 'La opción elegida no es válida.', parameters: { option: 'URGENT' } }],
+    },
+    {
+      name: 'selección única: una lista no es una opción',
+      answers: { priority: ['HIGH'] },
+      errors: [{ code: 'INVALID_TYPE', path: 'priority', message: 'El valor no tiene el formato esperado.', parameters: {} }],
+    },
+    {
+      name: 'selección múltiple: tiene que ser una lista',
+      answers: { channels: 'EMAIL' },
+      errors: [{ code: 'INVALID_TYPE', path: 'channels', message: 'El valor no tiene el formato esperado.', parameters: {} }],
+    },
+    {
+      name: 'selección múltiple: una opción que no existe',
+      answers: { channels: ['EMAIL', 'FAX'] },
+      errors: [{ code: 'INVALID_OPTION', path: 'channels', message: 'La opción elegida no es válida.', parameters: { option: 'FAX' } }],
+    },
+    {
+      name: 'selección múltiple: la misma opción dos veces',
+      answers: { channels: ['EMAIL', 'EMAIL'] },
+      errors: [{ code: 'INVALID_OPTION', path: 'channels', message: 'No se puede elegir dos veces la misma opción.', parameters: {} }],
+    },
+    {
+      name: 'catálogo: los identificadores son textos o números enteros',
+      answers: { tags: [1, true] },
+      errors: [{ code: 'INVALID_TYPE', path: 'tags', message: 'El valor no tiene el formato esperado.', parameters: {} }],
+    },
+    {
+      name: 'catálogo: la misma opción dos veces',
+      answers: { tags: [2, 2] },
+      errors: [{ code: 'INVALID_OPTION', path: 'tags', message: 'No se puede elegir dos veces la misma opción.', parameters: {} }],
+    },
+    {
+      name: 'catálogo: el número 1 y el texto «1» son identificadores distintos',
+      answers: { tags: [1, '1'] },
+      errors: [],
+    },
+    {
+      name: 'tabla: una tabla obligatoria sin filas falta',
+      answers: { lines: [] },
+      errors: [{ code: 'REQUIRED', path: 'lines', message: 'Este campo es obligatorio.', parameters: {} }],
+    },
+    {
+      name: 'tabla: menos filas que minRows',
+      answers: { lines: [{ item: 'Folios', quantity: 5 }] },
+      errors: [{ code: 'OUT_OF_RANGE', path: 'lines', message: 'El número mínimo de filas es 2.', parameters: { minRows: 2 } }],
+    },
+    {
+      name: 'tabla: más filas que maxRows',
+      answers: { lines: [
+        { item: 'A', quantity: 1 }, { item: 'B', quantity: 1 }, { item: 'C', quantity: 1 }, { item: 'D', quantity: 1 },
+      ] },
+      errors: [{ code: 'OUT_OF_RANGE', path: 'lines', message: 'El número máximo de filas es 3.', parameters: { maxRows: 3 } }],
+    },
+    {
+      name: 'tabla: cada celda se valida con el tipo de su columna y su ruta',
+      answers: { lines: [{ quantity: 0 }, { item: 'Sobres', quantity: 1.5 }] },
+      errors: [
+        { code: 'REQUIRED', path: 'lines[0].item', message: 'Este campo es obligatorio.', parameters: {} },
+        { code: 'OUT_OF_RANGE', path: 'lines[0].quantity', message: 'Debe ser como mínimo 1.', parameters: { min: 1 } },
+        { code: 'INVALID_TYPE', path: 'lines[1].quantity', message: 'El número máximo de decimales es 0.', parameters: { decimals: 0 } },
+      ],
+    },
+    {
+      name: 'tabla: un borrador no exige las columnas obligatorias',
+      submitting: false,
+      answers: { lines: [{ notes: 'Pendiente' }, { notes: 'Pendiente' }] },
+      errors: [],
+    },
+    {
+      name: 'tabla: tiene que ser una lista de filas',
+      answers: { lines: 'Folios' },
+      errors: [{ code: 'INVALID_TYPE', path: 'lines', message: 'El valor no tiene el formato esperado.', parameters: {} }],
+    },
+    {
+      name: 'archivo: más archivos que maxFiles',
+      answers: { quote: [
+        { name: 'a.pdf', size: 10, type: 'application/pdf' },
+        { name: 'b.pdf', size: 10, type: 'application/pdf' },
+        { name: 'c.pdf', size: 10, type: 'application/pdf' },
+      ] },
+      errors: [{ code: 'INVALID_ATTACHMENT', path: 'quote', message: 'El número máximo de archivos es 2.', parameters: { maxFiles: 2 } }],
+    },
+    {
+      name: 'archivo: tamaño y tipo de cada archivo',
+      answers: { quote: [
+        { name: 'grande.pdf', size: 2097152, type: 'application/pdf' },
+        { name: 'foto.png', size: 1000, type: 'image/png' },
+      ] },
+      errors: [
+        { code: 'INVALID_ATTACHMENT', path: 'quote[0]', message: 'Cada archivo puede ocupar como máximo 1 MB.', parameters: { maxMb: 1 } },
+        { code: 'INVALID_ATTACHMENT', path: 'quote[1]', message: 'Este tipo de archivo no está admitido.', parameters: { type: 'image/png' } },
+      ],
+    },
+    {
+      name: 'archivo: cada archivo se describe con nombre, tamaño y tipo',
+      answers: { quote: [{ name: 'oferta.pdf' }] },
+      errors: [{ code: 'INVALID_TYPE', path: 'quote', message: 'El valor no tiene el formato esperado.', parameters: {} }],
+    },
+  ],
+}

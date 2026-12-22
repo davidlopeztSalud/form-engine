@@ -7,8 +7,9 @@ Este archivo es para el asistente de IA. El motor es independiente y reutilizabl
 1. `docs/diseno.md`: diseño del motor (formato de la definición, arquitectura, piezas, hooks, acceso a datos, garantías, configuración y diagramas).
 2. `docs/decisiones/registro.md`: decisiones **M-xx** con su motivo y pendientes **PM-xx**. Una decisión nueva sobre el motor se registra aquí, con su motivo, en la misma sesión en que se toma, y se refleja en `docs/diseno.md`.
 3. `docs/adr/`: decisiones técnicas de implementación (estructura del paquete, herramientas).
-4. `spec/`: lo que comparten PHP y TypeScript (esquema, definiciones de ejemplo genéricas y casos de conformidad).
-5. Lo que diga el equipo en el chat. Si contradice lo anterior, avisar y proponer el cambio.
+4. `spec/`: lo que comparten PHP y TypeScript (esquema, definiciones de ejemplo genéricas, catálogo de mensajes y casos de conformidad).
+5. `docs/pruebas.md`: qué pruebas comprueban cada parte del diseño y qué falta por construir.
+6. Lo que diga el equipo en el chat. Si contradice lo anterior, avisar y proponer el cambio.
 
 Lo que una aplicación decida sobre **cómo usa** el motor (sus tablas, sus formularios, sus pantallas) se documenta en esa aplicación, no aquí. Lo que solo afecta al motor (este repositorio, su formato, su CI) no se registra en las aplicaciones.
 
@@ -20,7 +21,9 @@ Lo que una aplicación decida sobre **cómo usa** el motor (sus tablas, sus form
 - Comentarios de documentación: PHPDoc en PHP y [JSDoc](https://jsdoc.app/) en TypeScript, en español, en todo lo exportado o público.
 - Ningún límite en el código: todo es un parámetro de `EngineConfig` con valor por defecto.
 - Una pieza publicada no cambia su comportamiento: si cambia, nueva versión mayor.
-- Lo que comparten PHP y TypeScript vive en `spec/`, y las dos partes lo prueban.
+- Lo que comparten PHP y TypeScript vive en `spec/`, y las dos partes lo prueban: dan exactamente el mismo resultado (también los mensajes de error).
+- Ejemplos y pruebas (M-32): `examples/` tiene ejemplos de uso en PHP y TypeScript, y cada uno tiene su prueba que comprueba lo que escribe. Cada parte del diseño tiene pruebas unitarias, de conformidad (`spec/`) y de integración; al construir una parte, se actualiza `docs/pruebas.md`.
+- PHPUnit no se puede instalar en la sesión del asistente (Packagist y phar.phpunit.de están bloqueados): se comprueba con scripts locales y la integración continua ejecuta PHPUnit.
 - Las definiciones de formularios se escriben en **JSON5** (con comentarios). El esquema JSON se aplica al resultado de leerlas. La aplicación guarda el JSON5 original y el resultado ya leído.
 - El repositorio usa identificadores **SHA-256**. Cualquier clon o copia nueva debe crearse con `--object-format=sha256`, y la integración continua necesita `actions/checkout` v6.0.3 o posterior.
 - Git Flow (M-30):

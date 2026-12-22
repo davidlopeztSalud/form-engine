@@ -1,0 +1,40 @@
+// Casos de conformidad de la validación sobre la definición de ejemplo
+// spec/definitions/course-registration.json5: selección múltiple, requiredIf con
+// any, máximos y una regla que compara dos respuestas numéricas.
+{
+  description: 'Validación de la inscripción a un curso.',
+  definitionFile: 'course-registration.json5',
+  base: { course: 'C-101', modality: 'ONSITE', attendees: 12 },
+  cases: [
+    {
+      name: 'una inscripción sencilla no da errores',
+      answers: {},
+      errors: [],
+    },
+    {
+      name: 'regla: el aula debe tener al menos tantas plazas como participantes',
+      answers: { attendees: 25, needsRoom: true, roomSize: 20, comments: 'Grupo grande' },
+      errors: [
+        { code: 'RULE', path: 'roomSize', message: 'El aula debe tener al menos tantas plazas como participantes.', parameters: { rule: 0 } },
+      ],
+    },
+    {
+      name: 'más participantes que el máximo, y comentarios obligatorios por ser más de 20',
+      answers: { modality: 'ONLINE', attendees: 31 },
+      errors: [
+        { code: 'OUT_OF_RANGE', path: 'attendees', message: 'Debe ser como máximo 30.', parameters: { max: 30 } },
+        { code: 'REQUIRED', path: 'comments', message: 'Este campo es obligatorio.', parameters: {} },
+      ],
+    },
+    {
+      name: 'días: una opción que no existe',
+      answers: { days: ['MONDAY', 'SUNDAY'] },
+      errors: [{ code: 'INVALID_OPTION', path: 'days', message: 'La opción elegida no es válida.', parameters: { option: 'SUNDAY' } }],
+    },
+    {
+      name: 'en línea los días no se ven: lo guardado en ellos no se valida',
+      answers: { modality: 'ONLINE', days: ['SUNDAY'] },
+      errors: [],
+    },
+  ],
+}

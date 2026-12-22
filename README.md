@@ -2,7 +2,7 @@
 
 Motor de formularios independiente y reutilizable. Lee la definición de un formulario (escrita en [JSON5](https://json5.org/), que admite comentarios), pinta el formulario, aplica su lógica (condiciones, cálculos, filtros), valida las respuestas y produce sus salidas. No conoce la base de datos ni las pantallas de ninguna aplicación: se comunica con ellas solo a través de **adaptadores** y **hooks**.
 
-> **Estado: en construcción (fase 1).** Ya funcionan la lectura de la definición en JSON5 (con su huella), el lenguaje de expresiones y el cálculo de qué preguntas se ven y cuáles son obligatorias, en PHP y en TypeScript. Faltan los tipos de pregunta y el validador (ver *Fases*).
+> **Estado: en construcción (fase 1).** Ya funcionan, en PHP y en TypeScript: la lectura de la definición en JSON5 (con su huella), el lenguaje de expresiones, el cálculo de qué preguntas se ven y cuáles son obligatorias, los nueve tipos de pregunta y la validación de los envíos. Faltan los adaptadores (opciones de los desplegables) y la comprobación al publicar; los hooks y las salidas son de la fase 2. El estado de cada parte está en `docs/pruebas.md`.
 
 ## Contenido
 
@@ -10,8 +10,9 @@ Motor de formularios independiente y reutilizable. Lee la definición de un form
 |---------|---------|
 | `php/` | Paquete de Composer `hugf/form-engine` (espacio de nombres `Hugf\FormEngine`): la parte de servidor |
 | `ts/` | Paquete de npm `@hugf/form-engine`: la parte de pantalla (TypeScript) |
-| `spec/` | Lo que comparten las dos partes: el esquema de la definición (`schema/format-1.schema.json`), las definiciones de ejemplo genéricas (`definitions/*.json5`) y los casos de conformidad de las expresiones y de la visibilidad |
-| `docs/` | Diseño (`diseno.md`), registro de decisiones (`decisiones/registro.md`), decisiones técnicas (`adr/`) y guías |
+| `spec/` | Lo que comparten las dos partes: el esquema de la definición (`schema/format-1.schema.json`), las definiciones de ejemplo genéricas (`definitions/*.json5`), el catálogo de mensajes (`messages/es.json`) y los casos de conformidad de las expresiones, la visibilidad y la validación |
+| `examples/` | Ejemplos de uso en PHP y TypeScript, que se ejecutan en las pruebas |
+| `docs/` | Diseño (`diseno.md`), registro de decisiones (`decisiones/registro.md`), mapa de pruebas (`pruebas.md`), decisiones técnicas (`adr/`) y guías |
 
 ## Principios
 
@@ -22,16 +23,28 @@ Motor de formularios independiente y reutilizable. Lee la definición de un form
 - **Sin límites fijados en el código:** todo límite es un parámetro de `EngineConfig` con su valor por defecto.
 - **Compatible hacia atrás:** cada definición indica la versión de su formato, y cada pieza tiene versión; una versión publicada nunca cambia de comportamiento.
 
-## Uso (previsto)
+## Uso
+
+Hay ejemplos completos en `examples/`.
 
 ```php
 use Hugf\FormEngine\FormEngine;
 use Hugf\FormEngine\Config\EngineConfig;
+use Hugf\FormEngine\Registry\PieceRegistry;
 
-$engine = new FormEngine(EngineConfig::fromArray($config), $registry, $activityLog);
+$engine = new FormEngine(EngineConfig::fromArray($config), PieceRegistry::withBuiltins(), $activityLog);
 $engine->load($definitionJson5, $context);
-$evaluation = $engine->evaluate($answers); // preguntas visibles y obligatorias
-$errors = $engine->validate($answers);
+$evaluation = $engine->evaluate($answers);                // preguntas visibles y obligatorias
+$draftErrors = $engine->validate($answers, submitting: false); // borrador: solo los tipos
+$errors = $engine->validate($answers);                    // envío: tipos, obligatorias y reglas
+```
+
+```ts
+import { readDefinition, evaluateForm, validateForm } from '@hugf/form-engine';
+
+const definition = readDefinition(source);
+const { visible, required } = evaluateForm(definition, answers);
+const errors = validateForm(definition, answers); // los mismos errores que el servidor
 ```
 
 ## Fases

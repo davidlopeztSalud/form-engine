@@ -16,13 +16,16 @@ use Hugf\FormEngine\Logic\VisibilityEvaluator;
 use Hugf\FormEngine\Exceptions\NotImplementedException;
 use Hugf\FormEngine\Registry\PieceRegistry;
 use Hugf\FormEngine\Validation\ValidationError;
+use Hugf\FormEngine\Validation\Validator;
 
 /**
  * Fachada del motor: única puerta de entrada. La aplicación no usa ningún
  * otro componente interno directamente.
  *
- * Fase 1 en construcción: load() lee la definición y evaluate() calcula qué se ve y qué es obligatorio; el resto de métodos
- * están declarados y documentados y se completan en esta fase.
+ * Fase 1: load() lee la definición, evaluate() calcula qué se ve y qué es
+ * obligatorio y validate() valida las respuestas. options(), check() y
+ * dispatch() están declarados y documentados, y se completan en las fases
+ * siguientes (lanzan NotImplementedException).
  */
 final class FormEngine
 {
@@ -31,6 +34,8 @@ final class FormEngine
     private readonly ExpressionEvaluator $expressions;
 
     private readonly VisibilityEvaluator $visibility;
+
+    private readonly Validator $validator;
 
     private ?FormDefinition $definition = null;
 
@@ -44,6 +49,7 @@ final class FormEngine
         $this->reader = new DefinitionReader();
         $this->expressions = new ExpressionEvaluator($config);
         $this->visibility = new VisibilityEvaluator($this->expressions);
+        $this->validator = new Validator($config, $registry, $this->expressions);
     }
 
     public function config(): EngineConfig
@@ -99,14 +105,27 @@ final class FormEngine
     }
 
     /**
-     * Valida las respuestas: tipos, obligatorias y reglas entre preguntas.
+     * Valida las respuestas. Al enviar ($submitting = true): tipos, obligatorias
+     * y reglas entre preguntas. Al guardar un borrador: solo los tipos de las
+     * respuestas que hay. Las preguntas ocultas no se validan.
+     *
+     * Anota en el registro de actividad cuántos errores hay y sus códigos y
+     * rutas, nunca los valores.
      *
      * @param array<string, mixed> $answers
      * @return list<ValidationError>
+     *
+     * @throws \LogicException Si todavía no se ha cargado ninguna definición
      */
     public function validate(array $answers, bool $submitting = true): array
     {
-        throw NotImplementedException::feature('FormEngine::validate');
+        $errors = $this->validator->validate($this->requireDefinition(), $answers, $submitting);
+        $this->activityLog->record('submission.validate', 'validator', $errors === [] ? 'OK' : 'ERRORS', [
+            'submitting' => $submitting,
+            'errors' => array_map(static fn (ValidationError $e): string => $e->code . ' ' . $e->path, $errors),
+        ]);
+
+        return $errors;
     }
 
     /**
@@ -133,7 +152,7 @@ final class FormEngine
     }
 
     /**
-     * Lanza un evento del ciclo de la solicitud (guardar, enviar, un paso):
+     * Lanza un evento del ciclo del envío (guardar, enviar, un paso):
      * ejecuta sus hooks y sus salidas.
      */
     public function dispatch(string $event, EngineContext $context): void
