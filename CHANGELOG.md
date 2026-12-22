@@ -29,6 +29,7 @@ Todos los cambios relevantes de este paquete se anotan aquí. El formato sigue [
 
 ### Cambiado
 
+- Decisión M-33: los hooks se ejecutan mediante un decorador que aplica el motor a cada pieza registrada, en los momentos `before`, `after` y `error`, con eventos intermedios que declara cada pieza.
 - `QuestionType::validate()` recibe un `ValidationContext`, y `excelColumns()` pasa a `exportColumns()`. Mensajes de validación redactados para que valgan con cualquier número.
 - `spec/` solo usa ejemplos genéricos: definiciones `minimal`, `material-request` y `course-registration`, y casos de visibilidad y de expresiones sobre ellas. Las pruebas de PHP y TypeScript recorren todas las definiciones y todos los ficheros de casos.
 - Puntos de extensión `submission.open`, `submission.save` y `submission.submit`, y `EngineContext::submissionId()`, en lugar de los nombres ligados a una aplicación.
