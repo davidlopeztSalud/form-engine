@@ -31,6 +31,14 @@ final class ExamplesTest extends TestCase
             'persona@example.invalid: correcto',
             'no-es-un-correo: [INVALID_EMAIL] Indique una dirección de correo válida.',
         ]];
+        yield 'desplegables dependientes' => ['04-dependent-dropdowns.php', [
+            'Artículos sin departamento: []',
+            'Departamentos del centro norte: Compras, Almacén',
+            'Artículos de Compras: Proyector',
+            'Errores al enviar: 0',
+            'Error al enviar: [INVALID_OPTION] item: La opción elegida no es válida.',
+            'Consultas al adaptador: DEPARTMENTS vinculadas a 1; ITEMS vinculadas a 4; CENTERS',
+        ]];
         yield 'configuración' => ['03-configuration.php', [
             '[INVALID_ATTACHMENT] report: El número máximo de archivos es 1.',
             'Configuración rechazada: Parámetro de configuración «max_expression_depth» no válido: debe ser un número entero mayor que cero',
