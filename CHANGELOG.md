@@ -6,6 +6,8 @@ Todos los cambios relevantes de este paquete se anotan aquí. El formato sigue [
 
 ### Añadido
 
+- Documentación propia del motor: diseño (`docs/diseno.md`) y registro de decisiones (`docs/decisiones/registro.md`, M-xx), independientes de cualquier aplicación.
+- Documentación genérica: el diseño, el registro (M-29 y M-30), el README, el ADR-001 y `CLAUDE.md` usan ejemplos neutros y recogen el flujo de trabajo (Git Flow, Issues y ramas).
 - Evaluador del lenguaje de expresiones en PHP (`ExpressionEvaluator`) y TypeScript (`evaluate`), con límites de anidamiento y comparaciones tomados de la configuración, y 31 casos de conformidad comunes en `spec/`.
 - `DefinitionReader` y `FormDefinition`: lectura de la definición en JSON5 (formato 1), acceso a sus preguntas y huella SHA-256 de su representación canónica, que no depende de los comentarios, del formato del texto ni del orden de las claves.
 - `FormEngine::load()` lee la definición y lo anota en el registro de actividad.

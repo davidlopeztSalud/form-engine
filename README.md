@@ -2,9 +2,7 @@
 
 Motor de formularios independiente y reutilizable. Lee la definición de un formulario (escrita en [JSON5](https://json5.org/), que admite comentarios), pinta el formulario, aplica su lógica (condiciones, cálculos, filtros), valida las respuestas y produce sus salidas. No conoce la base de datos ni las pantallas de ninguna aplicación: se comunica con ellas solo a través de **adaptadores** y **hooks**.
 
-Se creó para la aplicación de solicitudes del Hospital Universitario de Getafe (Tickets), pero no depende de ella.
-
-> **Estado: esqueleto.** Están la estructura, las interfaces de las piezas, el esquema del formato 1, la configuración y las pruebas base. La lógica se construye por fases (ver *Fases*).
+> **Estado: en construcción (fase 1).** Ya funcionan la lectura de la definición en JSON5 (con su huella), el lenguaje de expresiones y el cálculo de qué preguntas se ven y cuáles son obligatorias, en PHP y en TypeScript. Faltan los tipos de pregunta y el validador (ver *Fases*).
 
 ## Contenido
 
@@ -12,8 +10,8 @@ Se creó para la aplicación de solicitudes del Hospital Universitario de Getafe
 |---------|---------|
 | `php/` | Paquete de Composer `hugf/form-engine` (espacio de nombres `Hugf\FormEngine`): la parte de servidor |
 | `ts/` | Paquete de npm `@hugf/form-engine`: la parte de pantalla (TypeScript) |
-| `spec/` | Lo que comparten las dos partes: el esquema de la definición (`schema/format-1.schema.json`), los casos de prueba del lenguaje de expresiones y las definiciones de referencia (`.json5`) |
-| `docs/` | Decisiones técnicas (ADR) y guías |
+| `spec/` | Lo que comparten las dos partes: el esquema de la definición (`schema/format-1.schema.json`), las definiciones de ejemplo genéricas (`definitions/*.json5`) y los casos de conformidad de las expresiones y de la visibilidad |
+| `docs/` | Diseño (`diseno.md`), registro de decisiones (`decisiones/registro.md`), decisiones técnicas (`adr/`) y guías |
 
 ## Principios
 
@@ -31,13 +29,14 @@ use Hugf\FormEngine\FormEngine;
 use Hugf\FormEngine\Config\EngineConfig;
 
 $engine = new FormEngine(EngineConfig::fromArray($config), $registry, $activityLog);
-$engine->load($definitionJson, $context);
+$engine->load($definitionJson5, $context);
+$evaluation = $engine->evaluate($answers); // preguntas visibles y obligatorias
 $errors = $engine->validate($answers);
 ```
 
 ## Fases
 
-1. **Núcleo:** lector del formato 1, esquema, expresiones, grafo de dependencias, validador, registro de piezas y los tipos de pregunta de los primeros formularios, con sus pruebas, el modelo de errores y los comandos de validación.
+1. **Núcleo:** lector del formato 1, esquema, expresiones, grafo de dependencias, validador, registro de piezas y los tipos de pregunta de los primeros formularios, con sus pruebas, el modelo de errores y las funciones de validación.
 2. **Extensión:** hooks (observador, filtro y veto), registro de actividad, vista previa y comparación de versiones.
 3. **A demanda:** el resto de piezas, cuando algún formulario las necesite.
 
@@ -48,7 +47,11 @@ $errors = $engine->validate($answers);
 cd php && composer install && composer test
 
 # Pantalla (Node 22 o superior)
-cd ts && npm install && npm test
+cd ts && npm ci && npm run typecheck && npm test
 ```
+
+Ejemplos: `spec/definitions` tiene definiciones genéricas (una mínima, una solicitud de material y una inscripción a un curso). Las pruebas de PHP y TypeScript recorren todos los ficheros de `spec/`, así que añadir un ejemplo es añadir su fichero.
+
+Flujo de trabajo: Git Flow (`main`, `develop` y una rama `feature/*` por tarea, con su Issue y su pull request); ver `CLAUDE.md`.
 
 Convenciones: código, identificadores y estructura de la definición (claves, tipos de pregunta, operadores, códigos de error) en inglés; solo los textos que ve el usuario van en español. Documentación y comentarios en español, con PHPDoc en PHP y [JSDoc](https://jsdoc.app/) en TypeScript; `CHANGELOG.md` con [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versiones SemVer.
