@@ -10,9 +10,12 @@ use Hugf\FormEngine\Validation\ValidationContext;
 /**
  * Opción de un catálogo de la aplicación (`catalog`). La respuesta es el
  * identificador de la opción (texto o número entero), o una lista sin
- * repetir con `multiple: true`. Que la opción exista, esté activa y esté
- * vinculada a las respuestas de las que depende (`dependsOn`) lo comprueba
- * el adaptador de entrada del catálogo, que es quien conoce los datos.
+ * repetir con `multiple: true`.
+ *
+ * Al enviar, si el motor tiene el adaptador `catalog`, comprueba además que
+ * cada valor está entre las opciones que devuelve el adaptador para las
+ * respuestas de las que depende (`dependsOn`): que existe, está activa y es
+ * compatible. En las columnas de una tabla esta comprobación no se hace.
  */
 final class CatalogType extends BaseQuestionType
 {
@@ -37,7 +40,18 @@ final class CatalogType extends BaseQuestionType
             return [$context->error(ErrorCode::InvalidOption, $path, 'duplicate_option')];
         }
 
-        return [];
+        $valid = $context->catalogValues($question, $path, $values);
+        if ($valid === null) {
+            return [];
+        }
+        $errors = [];
+        foreach ($values as $item) {
+            if (!in_array($item, $valid, true)) {
+                $errors[] = $context->error(ErrorCode::InvalidOption, $path, 'invalid_option', ['option' => $item]);
+            }
+        }
+
+        return $errors;
     }
 
     public function hasStatistics(array $question): bool

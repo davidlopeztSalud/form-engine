@@ -31,3 +31,5 @@ export {
 } from './questionTypes/builtins.js';
 export type { FileAnswer } from './questionTypes/builtins.js';
 export { readDefinition, supportedFormats, InvalidDefinitionError } from './definition/reader.js';
+export { catalogDependents, canLoadOptions } from './logic/catalog.js';
+export type { CatalogOption } from './logic/catalog.js';

@@ -15,11 +15,34 @@ use Hugf\FormEngine\Registry\PieceRegistry;
  */
 final readonly class ValidationContext
 {
+    /**
+     * @param \Closure(array<string, mixed>, string, list<string|int>): (list<string|int>|null)|null $catalogOptions
+     *        Valores válidos de una pregunta de catálogo según su adaptador, o null si no se pueden comprobar
+     */
     public function __construct(
         public EngineConfig $config,
         public PieceRegistry $registry,
         public bool $submitting,
+        private ?\Closure $catalogOptions = null,
     ) {
+    }
+
+    /**
+     * Valores válidos de una pregunta de catálogo según el adaptador `catalog`,
+     * o null si no se comprueban: al guardar un borrador, sin adaptador o en
+     * las columnas de una tabla.
+     *
+     * @param array<string, mixed> $question
+     * @param list<string|int> $values Valores elegidos
+     * @return list<string|int>|null
+     */
+    public function catalogValues(array $question, string $path, array $values): ?array
+    {
+        if (!$this->submitting || $this->catalogOptions === null) {
+            return null;
+        }
+
+        return ($this->catalogOptions)($question, $path, $values);
     }
 
     /** Tipo de pregunta registrado con ese nombre (la versión más reciente). */
