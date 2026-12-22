@@ -9,6 +9,10 @@ Todos los cambios relevantes de este paquete se anotan aquí. El formato sigue [
 - Documentación propia del motor: diseño (`docs/diseno.md`) y registro de decisiones (`docs/decisiones/registro.md`, M-xx), independientes de cualquier aplicación.
 - Documentación genérica: el diseño, el registro (M-29 y M-30), el README, el ADR-001 y `CLAUDE.md` usan ejemplos neutros y recogen el flujo de trabajo (Git Flow, Issues y ramas).
 - Evaluador del lenguaje de expresiones en PHP (`ExpressionEvaluator`) y TypeScript (`evaluate`), con límites de anidamiento y comparaciones tomados de la configuración, y 31 casos de conformidad comunes en `spec/`.
+- Tipos de pregunta incluidos en PHP y TypeScript (`short_text`, `long_text`, `number`, `date`, `yes_no`, `choice`, `catalog`, `table` y `file`) y validación de los envíos: `FormEngine::validate()` en PHP y `validateForm()` en TypeScript, como borrador o al enviar, con los mismos errores y mensajes (`spec/messages/es.json`) y 45 casos de conformidad comunes en `spec/validation`.
+- `PieceRegistry::withBuiltins()`, `MemoryActivityLog` y `SimpleContext` en PHP; `readDefinition()` y `questionTypeRegistry()` en TypeScript.
+- Definición de ejemplo `question-types.json5` con todos los tipos de pregunta.
+- Ejemplos de uso en `examples/` (PHP y TypeScript), ejecutados en las pruebas; pruebas de integración de punta a punta; prueba de independencia de la parte de TypeScript, y mapa de pruebas (`docs/pruebas.md`). Decisiones M-31 y M-32.
 - `DefinitionReader` y `FormDefinition`: lectura de la definición en JSON5 (formato 1), acceso a sus preguntas y huella SHA-256 de su representación canónica, que no depende de los comentarios, del formato del texto ni del orden de las claves.
 - `FormEngine::load()` lee la definición y lo anota en el registro de actividad.
 - `DependencyGraph` (orden de evaluación y detección de dependencias en círculo), `VisibilityEvaluator` y `FormEngine::evaluate()`: qué preguntas se ven y cuáles son obligatorias; una pregunta oculta cuenta como vacía. En PHP (`DependencyGraph`, `VisibilityEvaluator`) y TypeScript (`evaluationOrder`, `evaluateForm`), con los mismos casos de conformidad en `spec/visibility/`.
@@ -25,6 +29,7 @@ Todos los cambios relevantes de este paquete se anotan aquí. El formato sigue [
 
 ### Cambiado
 
+- `QuestionType::validate()` recibe un `ValidationContext`, y `excelColumns()` pasa a `exportColumns()`. Mensajes de validación redactados para que valgan con cualquier número.
 - `spec/` solo usa ejemplos genéricos: definiciones `minimal`, `material-request` y `course-registration`, y casos de visibilidad y de expresiones sobre ellas. Las pruebas de PHP y TypeScript recorren todas las definiciones y todos los ficheros de casos.
 - Puntos de extensión `submission.open`, `submission.save` y `submission.submit`, y `EngineContext::submissionId()`, en lugar de los nombres ligados a una aplicación.
 
