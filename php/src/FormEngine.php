@@ -8,8 +8,10 @@ use Hugf\FormEngine\Config\EngineConfig;
 use Hugf\FormEngine\Contracts\ActivityLog;
 use Hugf\FormEngine\Contracts\EngineContext;
 use Hugf\FormEngine\Contracts\InputAdapter;
+use Hugf\FormEngine\Definition\CheckResult;
 use Hugf\FormEngine\Definition\DefinitionReader;
 use Hugf\FormEngine\Definition\FormDefinition;
+use Hugf\FormEngine\Definition\PublicationChecker;
 use Hugf\FormEngine\Exceptions\InvalidDefinitionException;
 use Hugf\FormEngine\Expressions\ExpressionEvaluator;
 use Hugf\FormEngine\Input\CatalogOption;
@@ -26,9 +28,10 @@ use Hugf\FormEngine\Validation\Validator;
  * otro componente interno directamente.
  *
  * Fase 1: load() lee la definición, evaluate() calcula qué se ve y qué es
- * obligatorio, options() da las opciones de un desplegable de catálogo y
- * validate() valida las respuestas. check() y dispatch() están declarados y
- * documentados, y se completan después (lanzan NotImplementedException).
+ * obligatorio, options() da las opciones de un desplegable de catálogo,
+ * validate() valida las respuestas y check() comprueba una definición antes de
+ * publicarla. dispatch() está declarado y documentado, y se completa con los
+ * hooks (lanza NotImplementedException).
  */
 final class FormEngine
 {
@@ -181,14 +184,23 @@ final class FormEngine
     }
 
     /**
-     * Comprueba una definición antes de publicarla: esquema, piezas,
-     * expresiones y circuito.
+     * Comprueba una definición antes de publicarla (no hace falta cargarla):
+     * que se pueda leer, que cumpla el esquema del formato y lo que el esquema
+     * no sabe (claves repetidas, piezas registradas, preguntas citadas que
+     * existen, operadores compatibles, límites, dependencias en círculo…).
+     * Publicar debe hacer siempre esta misma comprobación.
      *
-     * @return list<ValidationError>
+     * Si no hay errores, el resultado trae las versiones de las piezas que usa
+     * la definición, para que la aplicación las guarde con la versión (M-14).
      */
-    public function check(string $definitionJson): array
+    public function check(string $definitionSource): CheckResult
     {
-        throw NotImplementedException::feature('FormEngine::check');
+        $result = (new PublicationChecker($this->config, $this->registry, $this->reader))->check($definitionSource);
+        $this->activityLog->record('definition.check', 'publication_checker', $result->isValid() ? 'OK' : 'ERRORS', [
+            'errors' => array_map(static fn (ValidationError $e): string => $e->path, $result->errors),
+        ]);
+
+        return $result;
     }
 
     /**

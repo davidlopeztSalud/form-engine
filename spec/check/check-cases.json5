@@ -1,0 +1,177 @@
+// Casos de conformidad de la comprobación al publicar (servidor). Cada caso trae la definición
+// (`definition`, un objeto) o su texto (`source`, para lo que no se puede leer) y los errores
+// esperados en orden. De cada error se comparan las propiedades que indica el caso: el mensaje
+// se omite cuando incluye texto de otra librería.
+//
+// El registro de piezas de las pruebas tiene los tipos incluidos y el adaptador `catalog`, salvo
+// en los casos con `withoutCatalogAdapter: true`.
+{
+  description: 'Comprobación de una definición antes de publicarla.',
+  cases: [
+    {
+      name: 'una definición correcta no tiene errores y devuelve las versiones de sus piezas',
+      definition: { format: 1, sections: [{ title: 'A', elements: [
+        { key: 'name', type: 'short_text', label: 'Nombre' },
+        { key: 'tag', type: 'catalog', catalog: 'TAGS', label: 'Etiqueta' },
+      ] }] },
+      errors: [],
+      pieces: { input: { catalog: 1 }, question_type: { catalog: 1, short_text: 1 } },
+    },
+    {
+      name: 'lectura: un texto que no es JSON5',
+      source: '{ format: 1, sections: [',
+      errors: [{ code: 'INVALID_DEFINITION', path: '' }],
+    },
+    {
+      name: 'lectura: un formato que no existe',
+      definition: { format: 2, sections: [{ title: 'A', elements: [{ key: 'a', type: 'short_text', label: 'A' }] }] },
+      errors: [{ code: 'INVALID_DEFINITION', path: '' }],
+    },
+    {
+      name: 'esquema: falta una propiedad obligatoria',
+      definition: { format: 1, sections: [{ title: 'A', elements: [{ key: 'a', type: 'short_text' }] }] },
+      errors: [{ code: 'INVALID_DEFINITION', path: 'sections[0].elements[0].label', message: 'Falta «label».', parameters: { property: 'label' } }],
+    },
+    {
+      name: 'esquema: una propiedad que no existe',
+      definition: { format: 1, extra: true, sections: [{ title: 'A', elements: [{ key: 'a', type: 'short_text', label: 'A' }] }] },
+      errors: [{ code: 'INVALID_DEFINITION', path: 'extra', message: 'La propiedad «extra» no está admitida.', parameters: { property: 'extra' } }],
+    },
+    {
+      name: 'esquema: una clave con un formato no admitido',
+      definition: { format: 1, sections: [{ title: 'A', elements: [{ key: 'Nombre completo', type: 'short_text', label: 'A' }] }] },
+      errors: [{ code: 'INVALID_DEFINITION', path: 'sections[0].elements[0].key', message: 'El valor no tiene el formato admitido.', parameters: {} }],
+    },
+    {
+      name: 'esquema: un operador que no existe',
+      definition: { format: 1, sections: [{ title: 'A', elements: [
+        { key: 'a', type: 'short_text', label: 'A' },
+        { key: 'b', type: 'short_text', label: 'B', visibleIf: { question: 'a', op: 'like', value: 'x' } },
+      ] }] },
+      errors: [{ code: 'INVALID_DEFINITION', path: 'sections[0].elements[1].visibleIf.op', message: 'El valor no es ninguno de los admitidos.', parameters: {} }],
+    },
+    {
+      name: 'esquema: un valor de otro tipo',
+      definition: { format: 1, sections: [{ title: 'A', elements: [{ key: 'a', type: 'short_text', label: 'A', required: 'sí' }] }] },
+      errors: [{ code: 'INVALID_DEFINITION', path: 'sections[0].elements[0].required', message: 'El valor debe ser de tipo verdadero o falso.', parameters: { type: 'verdadero o falso' } }],
+    },
+    {
+      name: 'claves: una clave repetida',
+      definition: { format: 1, sections: [
+        { title: 'A', elements: [{ key: 'a', type: 'short_text', label: 'A' }] },
+        { title: 'B', elements: [{ key: 'a', type: 'number', label: 'Otra A' }] },
+      ] },
+      errors: [{ code: 'INVALID_DEFINITION', path: 'sections[1].elements[0].key', message: 'La clave «a» está repetida.', parameters: { key: 'a' } }],
+    },
+    {
+      name: 'piezas: un tipo de pregunta que no está registrado',
+      definition: { format: 1, sections: [{ title: 'A', elements: [{ key: 'a', type: 'signature', label: 'Firma' }] }] },
+      errors: [{ code: 'INVALID_DEFINITION', path: 'sections[0].elements[0].type', message: 'El tipo de pregunta «signature» no está registrado.', parameters: { type: 'signature' } }],
+    },
+    {
+      name: 'piezas: una pregunta de catálogo sin el adaptador catalog',
+      withoutCatalogAdapter: true,
+      definition: { format: 1, sections: [{ title: 'A', elements: [{ key: 'a', type: 'catalog', catalog: 'TAGS', label: 'A' }] }] },
+      errors: [{ code: 'INVALID_DEFINITION', path: 'sections[0].elements[0].catalog', message: 'El adaptador «catalog» no está registrado.', parameters: { adapter: 'catalog' } }],
+    },
+    {
+      name: 'piezas: un adaptador de salida y un hook que no están registrados',
+      definition: {
+        format: 1,
+        sections: [{ title: 'A', elements: [{ key: 'a', type: 'short_text', label: 'A' }] }],
+        outputs: [{ event: 'submission.submit', adapter: 'send_email' }],
+        hooks: [{ event: 'submission.submit', hook: 'audit' }],
+      },
+      errors: [
+        { code: 'INVALID_DEFINITION', path: 'outputs[0].adapter', message: 'El adaptador «send_email» no está registrado.', parameters: { adapter: 'send_email' } },
+        { code: 'INVALID_DEFINITION', path: 'hooks[0].hook', message: 'El hook «audit» no está registrado.', parameters: { hook: 'audit' } },
+      ],
+    },
+    {
+      name: 'expresiones: una pregunta que no existe, en una pregunta, una sección y un texto informativo',
+      definition: { format: 1, sections: [
+        { title: 'A', elements: [
+          { key: 'a', type: 'short_text', label: 'A', visibleIf: { question: 'x', op: 'empty' } },
+          { type: 'info_text', text: 'Ayuda', visibleIf: { question: 'y', op: 'empty' } },
+        ] },
+        { title: 'B', visibleIf: { question: 'z', op: 'empty' }, elements: [{ key: 'b', type: 'short_text', label: 'B' }] },
+      ] },
+      errors: [
+        { code: 'INVALID_DEFINITION', path: 'sections[0].elements[0].visibleIf.question', message: 'La pregunta «x» no existe.', parameters: { question: 'x' } },
+        { code: 'INVALID_DEFINITION', path: 'sections[0].elements[1].visibleIf.question', message: 'La pregunta «y» no existe.', parameters: { question: 'y' } },
+        { code: 'INVALID_DEFINITION', path: 'sections[1].visibleIf.question', message: 'La pregunta «z» no existe.', parameters: { question: 'z' } },
+      ],
+    },
+    {
+      name: 'expresiones: una regla que compara con una pregunta que no existe',
+      definition: {
+        format: 1,
+        sections: [{ title: 'A', elements: [{ key: 'start', type: 'date', label: 'Inicio' }] }],
+        rules: [{ requires: { all: [{ question: 'start', op: 'lte', value: { question: 'end' } }] }, message: 'Fechas' }],
+      },
+      errors: [{ code: 'INVALID_DEFINITION', path: 'rules[0].requires.all[0].value.question', message: 'La pregunta «end» no existe.', parameters: { question: 'end' } }],
+    },
+    {
+      name: 'expresiones: mayor que sobre un texto',
+      definition: { format: 1, sections: [{ title: 'A', elements: [
+        { key: 'a', type: 'short_text', label: 'A' },
+        { key: 'b', type: 'short_text', label: 'B', requiredIf: { question: 'a', op: 'gt', value: 3 } },
+      ] }] },
+      errors: [{ code: 'INVALID_DEFINITION', path: 'sections[0].elements[1].requiredIf.op', message: 'El operador «gt» no se puede usar con una pregunta de tipo «short_text».', parameters: { op: 'gt', type: 'short_text' } }],
+    },
+    {
+      name: 'expresiones: contains sobre una selección única',
+      definition: { format: 1, sections: [{ title: 'A', elements: [
+        { key: 'a', type: 'choice', label: 'A', options: [{ value: 'X', label: 'X' }] },
+        { key: 'b', type: 'short_text', label: 'B', visibleIf: { not: { question: 'a', op: 'contains', value: 'X' } } },
+      ] }] },
+      errors: [{ code: 'INVALID_DEFINITION', path: 'sections[0].elements[1].visibleIf.not.op', message: 'El operador «contains» no se puede usar con una pregunta de tipo «choice».', parameters: { op: 'contains', type: 'choice' } }],
+    },
+    {
+      name: 'expresiones: más niveles de los que admite la configuración',
+      definition: { format: 1, sections: [{ title: 'A', elements: [
+        { key: 'a', type: 'yes_no', label: 'A' },
+        { key: 'b', type: 'short_text', label: 'B', visibleIf:
+          { not: { not: { not: { not: { not: { not: { not: { not: { not: { not: { question: 'a', op: 'empty' } } } } } } } } } } } },
+      ] }] },
+      errors: [{ code: 'INVALID_DEFINITION', path: 'sections[0].elements[1].visibleIf', message: 'La condición supera el máximo de 10 niveles o de 50 comparaciones.', parameters: { maxDepth: 10, maxComparisons: 50 } }],
+    },
+    {
+      name: 'dependencias: dependsOn de una pregunta que no existe',
+      definition: { format: 1, sections: [{ title: 'A', elements: [
+        { key: 'item', type: 'catalog', catalog: 'ITEMS', label: 'Artículo', dependsOn: ['department'] },
+      ] }] },
+      errors: [{ code: 'INVALID_DEFINITION', path: 'sections[0].elements[0].dependsOn[0]', message: 'La pregunta «department» no existe.', parameters: { question: 'department' } }],
+    },
+    {
+      name: 'dependencias: en círculo',
+      definition: { format: 1, sections: [{ title: 'A', elements: [
+        { key: 'first', type: 'short_text', label: 'Primera' },
+        { key: 'a', type: 'short_text', label: 'A', visibleIf: { not: { question: 'b', op: 'empty' } } },
+        { key: 'b', type: 'short_text', label: 'B', visibleIf: { not: { question: 'a', op: 'empty' } } },
+      ] }] },
+      errors: [{ code: 'INVALID_DEFINITION', path: '', message: 'Hay dependencias en círculo entre las preguntas: a, b.', parameters: { questions: 'a, b' } }],
+    },
+    {
+      name: 'opciones: un valor repetido',
+      definition: { format: 1, sections: [{ title: 'A', elements: [
+        { key: 'a', type: 'choice', label: 'A', options: [{ value: 'X', label: 'Equis' }, { value: 'X', label: 'Otra equis' }] },
+      ] }] },
+      errors: [{ code: 'INVALID_DEFINITION', path: 'sections[0].elements[0].options[1].value', message: 'El valor «X» está repetido en las opciones.', parameters: { value: 'X' } }],
+    },
+    {
+      name: 'tablas: una columna repetida y una columna con visibleIf',
+      definition: { format: 1, sections: [{ title: 'A', elements: [
+        { key: 'lines', type: 'table', label: 'Líneas', columns: [
+          { key: 'item', type: 'short_text', label: 'Artículo' },
+          { key: 'item', type: 'number', label: 'Otro' },
+          { key: 'notes', type: 'long_text', label: 'Notas', visibleIf: { question: 'item', op: 'empty' } },
+        ] },
+      ] }] },
+      errors: [
+        { code: 'INVALID_DEFINITION', path: 'sections[0].elements[0].columns[1].key', message: 'La clave «item» está repetida.', parameters: { key: 'item' } },
+        { code: 'INVALID_DEFINITION', path: 'sections[0].elements[0].columns[2].visibleIf', message: 'Las columnas de una tabla no admiten «visibleIf».', parameters: { property: 'visibleIf' } },
+      ],
+    },
+  ],
+}
