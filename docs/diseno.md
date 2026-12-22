@@ -602,6 +602,40 @@ El adaptador devuelve una lista de `{ value, label }`; si devuelve otra cosa, el
 - **En la pantalla** no hay adaptadores: pide las opciones a la API de la aplicación, que llama a `options()`. `canLoadOptions()` le dice si ya se pueden pedir y `catalogDependents()` qué desplegables hay que volver a pedir (y vaciar) cuando cambia una respuesta, también de forma indirecta (al cambiar el centro, el departamento y el artículo).
 - Los casos comunes están en `spec/options`; el motor trae un adaptador en memoria (`ArrayCatalogAdapter`) para pruebas, ejemplos y catálogos pequeños y fijos.
 
+**Entradas y cálculos (M-36).** Se separan dos cosas: **traer datos**, que hacen los adaptadores, y **calcular**, que hacen las fórmulas.
+
+| Necesidad | Mecanismo | Dónde se calcula |
+|-----------|-----------|------------------|
+| Valor inicial (los datos del usuario, por ejemplo) | Precarga: `input: { adapter, parameters, overwrite }` | Servidor, al abrir |
+| Cálculo con las respuestas (días entre fechas, totales, sumas de una tabla) | Fórmula: `formula: { … }` | Pantalla y servidor |
+| Cálculo con datos de la aplicación o externos que no dependen de las respuestas (precios, festivos) | Precarga o datos extra de las opciones (`{ value, label, data }`), más una fórmula | Pantalla y servidor |
+| Algo muy especial, pero sin datos externos | Función propia de la aplicación dentro de las fórmulas, registrada en las dos partes | Pantalla y servidor |
+| Cálculo que necesita un servicio externo o una lógica que no puede estar en la pantalla | Adaptador de cálculo: `compute: { adapter, dependsOn, … }` | Servidor; la pantalla lo pide al cambiar sus dependencias |
+
+- **Los adaptadores nunca calculan en cada pulsación:** traen los datos una vez, al abrir o con las opciones de un desplegable. El adaptador de cálculo es la excepción: la pantalla lo pide a la API de la aplicación (`FormEngine::compute()`, como `options()`) solo cuando cambia una respuesta de su `dependsOn`.
+- **Las fórmulas son puras:** solo usan lo que ya tienen (respuestas, datos de la opción elegida con `{ question, data }`, columnas de una tabla y valores precargados), sin acceder a nada externo. Así la pantalla y el servidor dan exactamente lo mismo, también en el redondeo, y las credenciales de un servicio externo nunca llegan a la pantalla. Es un lenguaje pequeño y cerrado, con límites configurables y casos comunes en `spec/`, como las expresiones.
+- **El servidor recalcula siempre al guardar**, y su resultado es el que cuenta.
+- **Configurable en cada pregunta:**
+  - `editable` (por defecto `false`): con `false`, el valor calculado se recalcula siempre y lo que envíe el usuario se ignora; con `true`, es una propuesta que el usuario puede corregir, y una vez corregida ya no se recalcula.
+  - `overwrite` en la precarga (por defecto `false`): con `false`, solo rellena la pregunta si está vacía; con `true`, sustituye lo que hubiera al abrir.
+
+**Plazos y fallos de los adaptadores (M-37).** El motor no puede cortar una llamada que ya ha empezado el código de la aplicación, pero sí controla el tiempo y lo que pasa si algo falla:
+
+- **Plazo:** el motor da a cada adaptador un plazo en su contexto (`deadline()`), y el adaptador lo usa como tiempo máximo de sus peticiones. El plazo sale de la configuración (global `input_timeout_ms`, por adaptador `inputs.<nombre>.timeout_ms` y por pregunta en la definición, con el tope `input_timeout_max_ms`), como el de los hooks.
+- **Lo que llega tarde no se usa:** si el adaptador tarda más que su plazo, el resultado se descarta y cuenta como un fallo; el registro de actividad anota la duración.
+- **Reintentos:** `retries` (por defecto 1), con una espera configurable entre ellos (`input_retry_delay_ms`).
+- **Qué hacer si sigue fallando** (`onError`, por defecto `block`):
+
+| `onError` | Qué pasa |
+|-----------|----------|
+| `block` | No se puede enviar: error `INPUT_UNAVAILABLE` con un aviso claro para volver a intentarlo |
+| `fallback` | Se usa un valor de respaldo (`fallback`): un valor fijo, una fórmula o el último valor calculado con éxito |
+| `defer` | Se acepta el envío con el valor marcado como pendiente; el motor lanza un evento para que la aplicación lo calcule después |
+| `manual` | El usuario puede escribir el valor, que queda marcado como introducido a mano |
+
+- **Hooks en el momento `error`** (M-33): la aplicación puede avisar, registrar la incidencia o dejar de llamar a un servicio caído durante un tiempo (*circuit breaker*).
+- **En la pantalla**, cada valor calculado por un adaptador muestra su estado (calculando, calculado, respaldo, pendiente o introducido a mano), con la opción de reintentar.
+
 Reglas del acceso a datos:
 
 - **Una consulta por desplegable**, nunca una por opción: el adaptador trae todas las opciones de una vez, apoyándose en los índices de las tablas de la aplicación.
@@ -750,6 +784,10 @@ Ningún límite ni umbral del motor está escrito en el código. Todos son **par
 | `max_event_depth` | 3 | Profundidad máxima de eventos anidados |
 | `max_expression_depth` | 10 | Niveles de anidamiento de una expresión |
 | `max_expression_comparisons` | 50 | Comparaciones por expresión |
+| `input_timeout_ms` | 5000 | Plazo de un adaptador de entrada que no tiene uno propio (M-37) |
+| `input_timeout_max_ms` | 30000 | Tope que ningún plazo de un adaptador puede superar |
+| `inputs.<nombre>.timeout_ms` | — | Plazo de un adaptador concreto |
+| `input_retry_delay_ms` | 200 | Espera entre reintentos de un adaptador |
 | `attachments.max_files` | 5 | Archivos adjuntos por envío, si el formulario no dice otra cosa |
 | `attachments.max_mb` | 10 | Tamaño máximo de cada adjunto, si el formulario no dice otra cosa |
 | `attachments.types` | PDF e imágenes | Tipos admitidos, si el formulario no dice otra cosa |
