@@ -2,7 +2,7 @@
 
 Motor de formularios independiente y reutilizable. Lee la definición de un formulario (escrita en [JSON5](https://json5.org/), que admite comentarios), pinta el formulario, aplica su lógica (condiciones, cálculos, filtros), valida las respuestas y produce sus salidas. No conoce la base de datos ni las pantallas de ninguna aplicación: se comunica con ellas solo a través de **adaptadores** y **hooks**.
 
-> **Estado: en construcción (fase 1).** Ya funcionan, en PHP y en TypeScript: la lectura de la definición en JSON5 (con su huella), el lenguaje de expresiones, el cálculo de qué preguntas se ven y cuáles son obligatorias, los nueve tipos de pregunta y la validación de los envíos. Faltan los adaptadores (opciones de los desplegables) y la comprobación al publicar; los hooks y las salidas son de la fase 2. El estado de cada parte está en `docs/pruebas.md`.
+> **Estado: en construcción (fase 1).** Ya funcionan, en PHP y en TypeScript: la lectura de la definición en JSON5 (con su huella), el lenguaje de expresiones, el cálculo de qué preguntas se ven y cuáles son obligatorias, los nueve tipos de pregunta, la validación de los envíos y las opciones de los desplegables de catálogo mediante un adaptador de la aplicación. Falta la comprobación al publicar; los hooks y las salidas son de la fase 2. El estado de cada parte está en `docs/pruebas.md`.
 
 ## Contenido
 

@@ -510,7 +510,7 @@ Al **guardar un borrador** solo se aplica el punto 2, sin exigir las obligatoria
 | `date` | Texto `aaaa-mm-dd` | Fecha de calendario válida (`INVALID_TYPE`) |
 | `yes_no` | `true` o `false` | — |
 | `choice` | Un valor, o una lista con `multiple` | Que sea una de sus `options` y sin repetir (`INVALID_OPTION`) |
-| `catalog` | Identificador (texto o entero), o lista | Sin repetir (`INVALID_OPTION`). Que exista y esté vinculada lo comprueba el adaptador del catálogo |
+| `catalog` | Identificador (texto o entero), o lista | Sin repetir y, al enviar, entre las opciones del adaptador `catalog` (`INVALID_OPTION`; ver *Opciones de los desplegables*) |
 | `table` | Lista de filas | `minRows` y `maxRows` (`OUT_OF_RANGE`); cada celda con el tipo de su columna, ruta `clave[fila].columna` desde 0 |
 | `file` | Lista de `{ name, size, type }` | `maxFiles`, `maxMb` y `types`, o los de la configuración (`INVALID_ATTACHMENT`, ruta `clave[n]`) |
 
@@ -586,10 +586,26 @@ sequenceDiagram
     C-->>W: Lista para el desplegable
 ```
 
+**Opciones de los desplegables de catálogo (M-34).** Las preguntas `catalog` piden sus opciones al adaptador de entrada registrado con el nombre `catalog`; una aplicación con varios orígenes registra uno solo, que reparte según el código del catálogo. El motor lo llama desde un único sitio, el gestor de entradas (`InputManager`), que es donde se engancharán los hooks (M-33).
+
+| Parámetro que recibe el adaptador | Qué es |
+|-----------------------------------|--------|
+| `catalog` | Código del catálogo (p. ej. `ITEMS`) |
+| `question` | Clave de la pregunta |
+| `filters` | Una entrada `{ question, catalog, value }` por cada pregunta de su `dependsOn`: su respuesta (un valor o una lista) y su catálogo, si lo tiene |
+| `values` | Solo al validar: los valores elegidos, por si el adaptador prefiere consultar solo esos |
+
+El adaptador devuelve una lista de `{ value, label }`; si devuelve otra cosa, el motor lanza un error de programación (`InvalidAdapterResultException`).
+
+- `FormEngine::options(pregunta, respuestas)` devuelve una lista vacía, sin llamar al adaptador, si la pregunta está oculta o si falta la respuesta de alguna pregunta de la que depende.
+- **Al enviar**, el validador comprueba con el mismo adaptador que cada opción elegida está entre las que devuelve para las respuestas de las que depende; si no, `INVALID_OPTION`. Los identificadores se comparan de forma estricta (4 y «4» son distintos). Al guardar un borrador no se comprueba, igual que las reglas. Si no hay adaptador `catalog` registrado, solo se comprueba la forma del valor. En las columnas de una tabla esta comprobación no se hace.
+- **En la pantalla** no hay adaptadores: pide las opciones a la API de la aplicación, que llama a `options()`. `canLoadOptions()` le dice si ya se pueden pedir y `catalogDependents()` qué desplegables hay que volver a pedir (y vaciar) cuando cambia una respuesta, también de forma indirecta (al cambiar el centro, el departamento y el artículo).
+- Los casos comunes están en `spec/options`; el motor trae un adaptador en memoria (`ArrayCatalogAdapter`) para pruebas, ejemplos y catálogos pequeños y fijos.
+
 Reglas del acceso a datos:
 
 - **Una consulta por desplegable**, nunca una por opción: el adaptador trae todas las opciones de una vez, apoyándose en los índices de las tablas de la aplicación.
-- **Caché dentro de la petición:** si dos preguntas piden el mismo dato en la misma petición, el adaptador lo trae una sola vez.
+- **Caché dentro de la petición:** si dos preguntas piden el mismo dato en la misma petición, el adaptador lo trae una sola vez. Al validar, si ya están en caché todas las opciones con los mismos filtros, se usan sin volver a consultar.
 - **El servidor vuelve a comprobarlo al guardar:** aunque la pantalla solo ofrezca las opciones válidas, al guardar se comprueba con el mismo adaptador que la opción elegida existe, está activa y está vinculada a las respuestas de las que depende.
 - **Permisos:** el adaptador consulta con el usuario del contexto, así que aplica los mismos permisos que el resto de la aplicación.
 - **Datos personales:** si el catálogo va cifrado (por ejemplo, nombres de personas), el adaptador descifra los nombres antes de devolverlos y el motor nunca los guarda ni los anota en el registro de actividad.
