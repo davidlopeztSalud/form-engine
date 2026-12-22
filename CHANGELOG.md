@@ -31,6 +31,7 @@ Todos los cambios relevantes de este paquete se anotan aquí. El formato sigue [
 
 ### Cambiado
 
+- Decisiones M-36 y M-37: modelo de entradas y cálculos (precarga, datos extra de las opciones, fórmulas puras y adaptador de cálculo en el servidor) y plazos y tratamiento de fallos de los adaptadores.
 - El esquema del formato 1 usa `if/then/else` en lugar de `oneOf` (acepta lo mismo, con errores más precisos). `FormEngine::check()` devuelve un `CheckResult` en lugar de una lista.
 - Decisión M-33: los hooks se ejecutan mediante un decorador que aplica el motor a cada pieza registrada, en los momentos `before`, `after` y `error`, con eventos intermedios que declara cada pieza.
 - `QuestionType::validate()` recibe un `ValidationContext`, y `excelColumns()` pasa a `exportColumns()`. Mensajes de validación redactados para que valgan con cualquier número.
